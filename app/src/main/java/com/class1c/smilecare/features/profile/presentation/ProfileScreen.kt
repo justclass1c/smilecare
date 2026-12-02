@@ -3,12 +3,15 @@ package com.class1c.smilecare.features.profile.presentation
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import com.class1c.smilecare.domain.model.user.Dentist
 import com.class1c.smilecare.domain.model.user.Nurse
@@ -28,6 +31,7 @@ import com.class1c.smilecare.ui.components.SmileAlertDialog
 import com.class1c.smilecare.ui.components.SmileCard
 import com.class1c.smilecare.ui.components.SmileDivider
 import com.class1c.smilecare.ui.components.SmileScreen
+import com.class1c.smilecare.ui.components.SmileTextField
 import com.class1c.smilecare.ui.components.StatusTone
 import com.class1c.smilecare.ui.components.TextAction
 
@@ -166,9 +170,20 @@ fun ProfileScreen(
                 onConfirmClick = { onEvent(ProfileEvent.ConfirmDelete) },
                 onDismissClick = { onEvent(ProfileEvent.DismissDelete) },
                 extraContent = {
+                    SmileTextField(
+                        label = "Password",
+                        value = state.password,
+                        onValueChange = { onEvent(ProfileEvent.UpdatePassword(it)) },
+                        placeholder = "Enter your password",
+                        isError = state.invalidPasswordError != null,
+                        errorText = state.invalidPasswordError,
+                        visualTransformation = PasswordVisualTransformation(),
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password)
+                    )
+
                     NoticeCard(
                         text = "You will lose access to your SmileCare account.",
-                        title = "This cannot be undone",
+                        title = "This cannot be undone. Reversal of this action requires contacting the staff.",
                         tone = StatusTone.WARNING,
                     )
                 },

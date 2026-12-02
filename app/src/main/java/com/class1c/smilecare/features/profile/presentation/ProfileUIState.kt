@@ -7,5 +7,9 @@ data class ProfileUIState(
     val showDeleteDialog: Boolean = false,
     val isDeleting: Boolean = false,
     val deleted: Boolean = false,
-    val error: String? = null
+    val password: String = "",
+
+    // error messages
+    val error: String? = null,
+    val invalidPasswordError: String? = null
 )

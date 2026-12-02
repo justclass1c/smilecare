@@ -22,28 +22,48 @@ class ProfileViewModel @Inject constructor(
 
     fun onEvent(event: ProfileEvent) = when (event) {
         ProfileEvent.RequestDelete -> _uiState.update { it.copy(showDeleteDialog = true, error = null) }
-        ProfileEvent.DismissDelete -> _uiState.update { it.copy(showDeleteDialog = false) }
-        ProfileEvent.ConfirmDelete -> { // add password
-            val id = userSession.currentUser.value?.id
+        ProfileEvent.DismissDelete -> _uiState.update { it.copy(showDeleteDialog = false, password = "", invalidPasswordError = null) }
+        ProfileEvent.ConfirmDelete -> {
+            val user = userSession.currentUser.value
+            val id = user?.id
+            val entered = _uiState.value.password
+
             if (id.isNullOrBlank()) {
                 _uiState.update { it.copy(showDeleteDialog = false, error = "No account selected") }
+            } else if (entered.isBlank()) {
+                _uiState.update { it.copy(invalidPasswordError = "Enter your password to confirm.") }
+            } else if (_uiState.value.isDeleting) {
+                Unit   // guard against double-submit while a check is in flight
             } else {
-                _uiState.update { it.copy(isDeleting = true, showDeleteDialog = false) }
+                _uiState.update { it.copy(isDeleting = true, invalidPasswordError = null) }
                 viewModelScope.launch {
-                    runCatching { userRepository.softDeleteUser(id) }
-                        .onSuccess {
-                            userSession.setCurrentUser(null)   // invalidates the session
-                            _uiState.update { it.copy(isDeleting = false, deleted = true) }
+                    runCatching { userRepository.loginUser(user.email, entered) }
+                        .onSuccess { match ->
+                            if (match?.id != id) {
+                                _uiState.update { it.copy(isDeleting = false, invalidPasswordError = "Incorrect password.") }
+                            } else {
+                                runCatching { userRepository.softDeleteUser(id) }
+                                    .onSuccess {
+                                        userSession.setCurrentUser(null)   // invalidates the session
+                                        _uiState.update { it.copy(isDeleting = false, deleted = true, password = "") }
+                                    }
+                                    .onFailure {
+                                        _uiState.update {
+                                            it.copy(isDeleting = false, error = "Failed to delete account. Check your connection and try again.")
+                                        }
+                                    }
+                            }
                         }
                         .onFailure {
                             _uiState.update {
-                                it.copy(isDeleting = false, error = "Failed to delete account. Check your connection and try again.")
+                                it.copy(isDeleting = false, error = "Could not verify password. Check your connection and try again.")
                             }
                         }
                 }
             }
         }
         ProfileEvent.LogOut -> userSession.setCurrentUser(null)
+        is ProfileEvent.UpdatePassword -> _uiState.update { it.copy(password = event.password, invalidPasswordError = null) }
     }
 
     init {
