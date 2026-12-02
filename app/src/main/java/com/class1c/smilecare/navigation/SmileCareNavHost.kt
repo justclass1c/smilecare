@@ -53,8 +53,8 @@ import com.class1c.smilecare.features.payments.presentation.PaymentsScreen
 import com.class1c.smilecare.features.patients.presentation.PatientDetailScreen
 import com.class1c.smilecare.features.user.presentation.UsersScreen
 import com.class1c.smilecare.features.profile.editprofile.presentation.EditProfileViewModel
-import com.class1c.smilecare.features.profile.presentation.DeleteAccountScreen
 import com.class1c.smilecare.features.profile.editprofile.presentation.EditProfileScreen
+import com.class1c.smilecare.features.profile.presentation.ProfileEvent
 import com.class1c.smilecare.features.profile.presentation.ProfileScreen
 import com.class1c.smilecare.features.profile.presentation.ProfileViewModel
 import com.class1c.smilecare.features.schedule.presentation.ScheduleScreen
@@ -314,7 +314,8 @@ fun SmileCareNavHost(
                     navController.popBackStack()
                 },
                 onViewClick = {
-                    state.nextAppointment?.let {
+
+               state.nextAppointment?.let {
                         navController.navigate(Route.AppointmentDetail.create(it.appointmentID))
                     }
                 },
@@ -733,21 +734,31 @@ fun SmileCareNavHost(
         composable(Route.Profile.path) {
             val viewModel: ProfileViewModel = hiltViewModel()
             val state by viewModel.uiState.collectAsStateWithLifecycle()
+
+
             ProfileScreen(
                 state = state,
+                onEvent = viewModel::onEvent,
                 onEditProfileClick = {
                     navController.navigate(Route.EditProfile.create(state.user?.id.orEmpty()))
                 },
                 onChangePasswordClick = {},
-                onDeleteAccountClick = {},
-                onConfirmDeleteClick = {},
                 onLogoutClick = {
+                    viewModel.onEvent(ProfileEvent.LogOut)
                     navController.navigate(Route.Login.path) {
                         popUpTo(navController.graph.id) { inclusive = true }
                     }
                 },
                 onNavigate = navigateToTab,
             )
+
+            LaunchedEffect(state.deleted) {
+                if (state.deleted) {
+                    navController.navigate(Route.Login.path) {
+                        popUpTo(navController.graph.id) { inclusive = true }
+                    }
+                }
+            }
         }
 
         composable(Route.EditProfile.path) {
@@ -765,23 +776,6 @@ fun SmileCareNavHost(
             LaunchedEffect(state.saved) {
                 if (state.saved) navController.popBackStack()
             }
-        }
-
-        composable(Route.DeleteAccount.path) {
-            DeleteAccountScreen(
-                role = role,
-                onBackClick = {
-                    navController.popBackStack()
-                },
-                onCancelClick = {
-                    navController.popBackStack()
-                },
-                onDeleteClick = {
-                    navController.navigate(Route.Login.path) {
-                        popUpTo(navController.graph.id) { inclusive = true }
-                    }
-                },
-            )
         }
     }
 }

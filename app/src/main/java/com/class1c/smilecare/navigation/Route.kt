@@ -194,8 +194,4 @@ sealed interface Route {
 
         fun create(userId: String): String = "edit-profile/$userId"
     }
-
-    data object DeleteAccount : Route {
-        override val path: String = "delete-account"
-    }
 }

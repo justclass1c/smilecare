@@ -328,7 +328,7 @@ fun RoleBadge(role: UserRole?) {
         UserRole.PATIENT -> "Patient"
         UserRole.DENTIST -> "Dentist"
         UserRole.NURSE -> "Nurse"
-        null -> TODO()
+        null -> "No role"
     }
     StatusPill(text = label, tone = StatusTone.INFO)
 }

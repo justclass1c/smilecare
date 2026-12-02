@@ -283,7 +283,7 @@ class UserRepositoryImpl @Inject constructor(
     override suspend fun softDeleteUser(userId: String) {
         supabase.from("users").update({
             set("is_deleted", true)
-            set("deleted_at", Instant.now())
+            set("deleted_at", Instant.now().toString())
         }) { filter { eq("user_id", userId) } }
     }
 
@@ -293,6 +293,7 @@ class UserRepositoryImpl @Inject constructor(
         ) {
             filter {
                 eq("user_id", userId)
+                eq("is_deleted", false)
             }
         }.decodeSingleOrNull<UserRow>()
 

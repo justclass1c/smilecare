@@ -38,11 +38,9 @@ import com.class1c.smilecare.ui.components.TextAction
 @Composable
 fun ProfileScreen(
     state: ProfileUIState,
-    showDeleteDialog: Boolean = false,
+    onEvent: (ProfileEvent) -> Unit,
     onEditProfileClick: () -> Unit = {},
     onChangePasswordClick: () -> Unit = {},
-    onDeleteAccountClick: () -> Unit = {},
-    onConfirmDeleteClick: () -> Unit = {},
     onLogoutClick: () -> Unit = {},
     onNavigate: (Route) -> Unit = {},
 ) {
@@ -103,7 +101,7 @@ fun ProfileScreen(
                     DetailRow(label = "Nurse ID", value = user.nurseId)
                 }
 
-                null -> TODO()
+                null -> Unit   // session cleared (logout / delete) — render nothing
             }
         }
 
@@ -126,7 +124,7 @@ fun ProfileScreen(
                 )
                 TextAction(
                     text = "Delete account",
-                    onClick = onDeleteAccountClick,
+                    onClick = { onEvent(ProfileEvent.RequestDelete) },
                     color = MaterialTheme.colorScheme.error,
                 )
             }
@@ -149,21 +147,24 @@ fun ProfileScreen(
                 )
             }
 
-            null -> TODO()
+            null -> Unit   // session cleared — navigation to Login is handled by the route
         }
 
         LogoutAction(onClick = onLogoutClick)
 
-        if (showDeleteDialog) {
+        state.error?.let { error ->
+            NoticeCard(text = error, tone = StatusTone.DANGER)
+        }
+
+        if (state.showDeleteDialog) {
             SmileAlertDialog(
                 title = "Delete your account?",
-                message = "Enter your password to confirm it's you.",
-                confirmLabel = "Delete account",
+                message = "Your account will be deactivated. Clinic records are kept for accuracy.",
+                confirmLabel = if (state.isDeleting) "Deleting…" else "Delete account",
                 dismissLabel = "Keep account",
                 tone = StatusTone.DANGER,
-                onConfirmClick = onConfirmDeleteClick,
-                onDismissClick = onDeleteAccountClick,
-                showPasswordField = true,
+                onConfirmClick = { onEvent(ProfileEvent.ConfirmDelete) },
+                onDismissClick = { onEvent(ProfileEvent.DismissDelete) },
                 extraContent = {
                     NoticeCard(
                         text = "You will lose access to your SmileCare account.",

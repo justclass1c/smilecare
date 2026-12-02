@@ -20,9 +20,35 @@ class ProfileViewModel @Inject constructor(
     private val _uiState = MutableStateFlow<ProfileUIState>(ProfileUIState())
     val uiState: StateFlow<ProfileUIState> = _uiState.asStateFlow()
 
+    fun onEvent(event: ProfileEvent) = when (event) {
+        ProfileEvent.RequestDelete -> _uiState.update { it.copy(showDeleteDialog = true, error = null) }
+        ProfileEvent.DismissDelete -> _uiState.update { it.copy(showDeleteDialog = false) }
+        ProfileEvent.ConfirmDelete -> { // add password
+            val id = userSession.currentUser.value?.id
+            if (id.isNullOrBlank()) {
+                _uiState.update { it.copy(showDeleteDialog = false, error = "No account selected") }
+            } else {
+                _uiState.update { it.copy(isDeleting = true, showDeleteDialog = false) }
+                viewModelScope.launch {
+                    runCatching { userRepository.softDeleteUser(id) }
+                        .onSuccess {
+                            userSession.setCurrentUser(null)   // invalidates the session
+                            _uiState.update { it.copy(isDeleting = false, deleted = true) }
+                        }
+                        .onFailure {
+                            _uiState.update {
+                                it.copy(isDeleting = false, error = "Failed to delete account. Check your connection and try again.")
+                            }
+                        }
+                }
+            }
+        }
+        ProfileEvent.LogOut -> userSession.setCurrentUser(null)
+    }
+
     init {
         viewModelScope.launch {
-            userSession.currentUser.collect { user -> // collect {} will observe userSession for any changes. updates automatically
+            userSession.currentUser.collect { user ->
                 _uiState.update { it.copy(user = user) }
             }
         }
