@@ -104,15 +104,15 @@ class StaffAccountFormViewModel @Inject constructor(
         StaffAccountFormEvent.ToggleHasInsurance -> _uiState.update { it.copy(hasInsurance = !it.hasInsurance)}
         is StaffAccountFormEvent.UpdateAllergies -> _uiState.update { it.copy(allergies = event.allergies) }
         is StaffAccountFormEvent.UpdateConfirmPassword -> _uiState.update { it.copy(confirmPassword = event.confirmPassword) }
-        is StaffAccountFormEvent.UpdateDateOfBirth -> _uiState.update { if (!isEditing()) it else it.copy(dateOfBirth = event.dateOfBirth) }
+        is StaffAccountFormEvent.UpdateDateOfBirth -> _uiState.update { if (isEditing()) it else it.copy(dateOfBirth = event.dateOfBirth) }
         is StaffAccountFormEvent.UpdateEmail -> _uiState.update { it.copy(email = event.email) }
         is StaffAccountFormEvent.UpdateFullName -> _uiState.update { it.copy(fullName = event.fullName) }
-        is StaffAccountFormEvent.UpdateGender -> _uiState.update { if (!isEditing()) it else it.copy(genderIndex = event.genderIndex) }
-        is StaffAccountFormEvent.UpdateNRIC -> _uiState.update { if (!isEditing()) it else it.copy(nric = event.nric) }
+        is StaffAccountFormEvent.UpdateGender -> _uiState.update { if (isEditing()) it else it.copy(genderIndex = event.genderIndex) }
+        is StaffAccountFormEvent.UpdateNRIC -> _uiState.update { if (isEditing()) it else it.copy(nric = event.nric) }
         is StaffAccountFormEvent.UpdatePassword -> _uiState.update { it.copy(password = event.password) }
         is StaffAccountFormEvent.UpdatePhoneNo -> _uiState.update { it.copy(phoneNo = event.phoneNo) }
         is StaffAccountFormEvent.UpdateSpecialization -> _uiState.update { it.copy(specialization = event.specialization) }
-        is StaffAccountFormEvent.UpdateRoleIndex -> _uiState.update { if (!isEditing()) it else it.copy(roleIndex = event.roleIndex)}
+        is StaffAccountFormEvent.UpdateRoleIndex -> _uiState.update { if (isEditing()) it else it.copy(roleIndex = event.roleIndex)}
         is StaffAccountFormEvent.ValidateInput -> _uiState.update {
             when(event.field) {
                  StaffAccountFormField.NAME             -> it.copy(invalidName             = validateName(it.fullName))

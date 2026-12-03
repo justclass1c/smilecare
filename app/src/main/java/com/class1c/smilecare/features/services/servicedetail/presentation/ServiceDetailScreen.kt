@@ -49,7 +49,6 @@ fun ServiceDetailScreen(
     onBookClick: () -> Unit = {},
     onEditClick: () -> Unit = {},
     onEvent: (ServiceDetailEvent) -> Unit,
-    onToggleActiveClick: () -> Unit = {},
 ) {
     SmileScreen(
         title = "Service details",
@@ -116,12 +115,6 @@ fun ServiceDetailScreen(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
 
-        // TODO: is this needed?
-        SectionTitle(title = "What to expect")
-        Expectation(text = "Error text")
-        Expectation(text = "Error text")
-        Expectation(text = "Error text")
-
         when (role) {
             UserRole.PATIENT -> {
                 NoticeCard(
@@ -140,9 +133,6 @@ fun ServiceDetailScreen(
             }
 
             else -> {
-                SectionTitle(title = "Materials used")
-                MaterialsRow(item = "Inventory item", quantity = "x 0")
-                MaterialsRow(item = "Inventory item", quantity = "x 0")
                 NoticeCard(
                     text = "Invoice history is protected. Deactivate this service to stop new bookings without changing past records.",
                     title = "Invoice history is protected",
@@ -154,7 +144,7 @@ fun ServiceDetailScreen(
                 )
                 OutlineButton(
                     text = if (state.service?.isActive == true) "Deactivate" else "Activate",
-                    onClick = onToggleActiveClick,
+                    onClick = { onEvent(ServiceDetailEvent.ToggleActive) },
                 )
                 TextAction(
                     text = "Delete service",

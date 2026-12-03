@@ -45,6 +45,28 @@ class ServiceDetailViewModel @Inject constructor(
                 }
             }
         }
+        ServiceDetailEvent.ToggleActive -> {
+            val current = _uiState.value.service
+            if (current == null || _uiState.value.isTogglingActive) {
+                Unit
+            } else {
+                val updated = current.copy(isActive = !current.isActive)
+                _uiState.update { it.copy(isTogglingActive = true, error = "") }
+                viewModelScope.launch {
+                    runCatching { serviceRepository.modifyService(updated) }
+                        .onSuccess {
+                            _uiState.update {
+                                it.copy(service = updated, isTogglingActive = false)
+                            }
+                        }
+                        .onFailure {
+                            _uiState.update {
+                                it.copy(isTogglingActive = false, error = "Failed to update service status. Check your connection and try again.")
+                            }
+                        }
+                }
+            }
+        }
     }
 
     init {

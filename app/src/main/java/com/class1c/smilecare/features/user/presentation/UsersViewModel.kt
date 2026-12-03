@@ -36,6 +36,5 @@ class UsersViewModel @Inject constructor(
             refresh()
         }
         is UsersEvent.UpdateSearchQuery -> _uiState.update { it.copy(searchQuery = event.query) }
-        UsersEvent.ViewButton -> TODO()
     }
 }

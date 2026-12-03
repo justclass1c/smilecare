@@ -9,5 +9,6 @@ data class ServiceDetailUIState(
     val error: String = "",
     val showDeleteDialog: Boolean = false,
     val isDeleting: Boolean = false,
-    val deleted: Boolean = false
+    val deleted: Boolean = false,
+    val isTogglingActive: Boolean = false
 )

@@ -44,6 +44,7 @@ import com.class1c.smilecare.ui.components.StatusTone
  */
 @Composable
 fun HomeScreen(
+    state: HomeUIState,
     role: UserRole,
     onNotificationsClick: () -> Unit = {},
     onBookClick: () -> Unit = {},
@@ -58,6 +59,7 @@ fun HomeScreen(
         onNavigate = onNavigate,
     ) {
         HomeGreeting(
+            username = state.user?.name ?: "Guest", // TODO: truncate
             role = role,
             onNotificationsClick = onNotificationsClick,
         )
@@ -144,6 +146,7 @@ fun HomeScreen(
 
 @Composable
 private fun HomeGreeting(
+    username: String,
     role: UserRole,
     onNotificationsClick: () -> Unit,
 ) {
@@ -161,7 +164,7 @@ private fun HomeGreeting(
             )
             Row(verticalAlignment = Alignment.Bottom) {
                 Text(
-                    text = "Hello, Name",
+                    text = "Hello, " + username,
                     style = MaterialTheme.typography.headlineSmall,
                     fontWeight = FontWeight.SemiBold,
                 )

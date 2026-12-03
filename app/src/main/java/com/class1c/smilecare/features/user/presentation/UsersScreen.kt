@@ -40,7 +40,11 @@ fun UsersScreen(
     onNavigate: (Route) -> Unit = {},
 ) {
     val nurses = role == UserRole.NURSE
-    val users = state.users
+    val query = state.searchQuery.trim()
+    val users = state.users.orEmpty().filter { user ->
+        query.isBlank() || listOf(user.name, user.email, user.phoneNo, user.nric)
+            .any { it.contains(query, ignoreCase = true) }
+    }
 
     SmileScreen(
         role = role,
@@ -97,7 +101,7 @@ fun UsersScreen(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
-                text = (users?.size ?: 0).toString() + " accounts",
+                text = "${users.size} accounts",
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -107,7 +111,7 @@ fun UsersScreen(
             )
         }
 
-        users?.forEach { user ->
+        users.forEach { user ->
             print(user)
             PersonRow(
                 initials = initials(user.name),
@@ -128,7 +132,7 @@ fun UsersScreen(
             )
         }
 
-        if (users.isNullOrEmpty()) {
+        if (users.isEmpty()) {
             EmptyState(
                 title = if (nurses) "No accounts found" else "No matching patients",
                 message = if (nurses) {

@@ -34,6 +34,7 @@ import com.class1c.smilecare.features.auth.register.presentation.RegisterScreen
 import com.class1c.smilecare.features.auth.presentation.SplashScreen
 import com.class1c.smilecare.features.auth.register.presentation.RegisterViewModel
 import com.class1c.smilecare.features.home.presentation.HomeScreen
+import com.class1c.smilecare.features.home.presentation.HomeViewModel
 import com.class1c.smilecare.features.inventory.equipmentdetail.presentation.EquipmentDetailScreen
 import com.class1c.smilecare.features.inventory.equipmentdetail.presentation.EquipmentDetailViewModel
 import com.class1c.smilecare.features.inventory.equipmentform.presentation.EquipmentFormScreen
@@ -157,7 +158,11 @@ fun SmileCareNavHost(
         }
 
         composable(Route.Home.path) {
+            val viewModel: HomeViewModel = hiltViewModel()
+            val state by viewModel.uiState.collectAsStateWithLifecycle()
+
             HomeScreen(
+                state = state,
                 role = role,
                 onBookClick = {
                     navController.navigate(Route.BookAppointment.create(1))
@@ -521,6 +526,7 @@ fun SmileCareNavHost(
 
             ServicesScreen(
                 state = state,
+                event = viewModel::onEvent,
                 role = role,
                 onServiceClick = { serviceId ->
                     navController.navigate(Route.ServiceDetail.create(serviceId))
@@ -549,7 +555,6 @@ fun SmileCareNavHost(
                     navController.navigate(Route.ServiceForm.create(state.serviceId))
                 },
                 onEvent = viewModel::onEvent,
-                onToggleActiveClick = {},
             )
 
             LaunchedEffect(state.deleted) {

@@ -47,6 +47,7 @@ import com.class1c.smilecare.ui.components.SuccessBanner
 fun ServicesScreen(
     role: UserRole,
     state: ServicesScreenUIState,
+    event: (ServicesScreenEvent) -> Unit,
     selectedCategory: Int = 0,
     showSuccess: Boolean = false,
     onCategoryChange: (Int) -> Unit = {},
@@ -54,7 +55,11 @@ fun ServicesScreen(
     onAddServiceClick: () -> Unit = {},
     onNavigate: (Route) -> Unit = {},
 ) {
-    val services = state.services.orEmpty() // orEmpty is null check for lists
+    val query = state.searchQuery.trim()
+    val services = state.services.orEmpty().filter {
+        query.isBlank() || it.serviceName.contains(query, ignoreCase = true) ||
+            it.description.contains(query, ignoreCase = true)
+    }
 
     SmileScreen(
         role = role,
@@ -93,7 +98,8 @@ fun ServicesScreen(
         )
         SmileTextField(
             label = "Search services",
-            value = "",
+            value = state.searchQuery,
+            onValueChange = { event(ServicesScreenEvent.UpdateSearchQuery(it)) },
             placeholder = "Search",
         )
         SectionTitle(

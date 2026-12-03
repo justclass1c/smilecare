@@ -221,7 +221,7 @@ class UserRepositoryImpl @Inject constructor(
             }
         }
 
-        else -> {
+        2 -> {
             return supabase.from("users").select(
                 Columns.raw("user_id, name, email, password, nric, phone_no, date_of_birth, gender, role, nurses(nurse_id)")
             ) { 
@@ -243,6 +243,22 @@ class UserRepositoryImpl @Inject constructor(
                     nurseId = row.nurses?.nurseId ?: "",
                 )
             }
+        }
+
+        3 -> {
+            return supabase.from("users").select(
+                Columns.raw("user_id, name, email, password, nric, phone_no, date_of_birth, gender, role")
+            ) {
+                filter {
+                    eq("is_deleted", false)
+                }
+            }.decodeList<User>()
+        }
+
+        else -> {
+            return supabase.from("users").select(
+                Columns.raw("user_id, name, email, password, nric, phone_no, date_of_birth, gender, role")
+            ).decodeList<User>()
         }
     }
     

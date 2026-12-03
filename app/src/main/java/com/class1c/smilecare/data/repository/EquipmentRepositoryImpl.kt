@@ -11,7 +11,7 @@ import javax.inject.Singleton
 
 /**
  * Supabase implementation backed by the `Equipment` table
- * (`EquipmentName`, `Location`, `Status`).
+ * (`EquipmentName`, `Status`).
  */
 @Singleton
 class EquipmentRepositoryImpl @Inject constructor(
@@ -26,7 +26,6 @@ class EquipmentRepositoryImpl @Inject constructor(
                 Equipment(
                     equipmentID = "",
                     equipmentName = row.equipmentName,
-                    location = row.location,
                     status = row.status,
                 )
             }
@@ -36,7 +35,6 @@ class EquipmentRepositoryImpl @Inject constructor(
         supabase.from(TABLE).insert(
             EquipmentInsertRow(
                 equipmentName = equipment.equipmentName,
-                location = equipment.location,
             )
         )
     }
