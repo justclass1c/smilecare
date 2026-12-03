@@ -15,6 +15,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -23,6 +24,7 @@ import com.class1c.smilecare.domain.model.Equipment
 import com.class1c.smilecare.domain.model.STATUS_DUE_SOON
 import com.class1c.smilecare.domain.model.STATUS_OVERDUE
 import com.class1c.smilecare.domain.model.STATUS_UNDER_REPAIR
+import com.class1c.smilecare.domain.model.formatMaintenanceDate
 import com.class1c.smilecare.domain.model.user.UserRole
 import com.class1c.smilecare.navigation.Route
 import com.class1c.smilecare.ui.components.EmptyState
@@ -36,16 +38,17 @@ import com.class1c.smilecare.ui.components.StatusTone
 import com.class1c.smilecare.ui.components.TextAction
 
 /**
- * Equipment register backed by the `Equipment` table. Tapping an asset reports
- * its id to the caller; no records are owned here.
+ * Equipment register backed by the `Equipment` table.
+ *
+ * The "All items" tab is read-only. The "Maintenance" tab opens the maintenance
+ * view for an asset, where its next maintenance date can be inspected, changed,
+ * or marked as in progress.
  */
 @Composable
 fun EquipmentScreen(
     items: List<Equipment> = emptyList(),
     isLoading: Boolean = false,
     errorMessage: String? = null,
-    selectedTab: Int = 0,
-    onTabChange: (Int) -> Unit = {},
     onEquipmentClick: (String) -> Unit = {},
     onAddClick: () -> Unit = {},
     onRetryClick: () -> Unit = {},
@@ -53,10 +56,11 @@ fun EquipmentScreen(
     onNavigate: (Route) -> Unit = {},
 ) {
     var searchQuery by remember { mutableStateOf("") }
+    var selectedTab by rememberSaveable { mutableStateOf(0) }
 
     val visibleItems = items.filter { equipment ->
         equipment.equipmentName.contains(searchQuery, ignoreCase = true) ||
-            equipment.location.contains(searchQuery, ignoreCase = true)
+            equipment.equipmentID.contains(searchQuery, ignoreCase = true)
     }
 
     SmileScreen(
@@ -89,7 +93,7 @@ fun EquipmentScreen(
             label = "Search equipment",
             value = searchQuery,
             onValueChange = { searchQuery = it },
-            placeholder = "Search",
+            placeholder = "Name or ID",
         )
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -102,21 +106,20 @@ fun EquipmentScreen(
                 modifier = Modifier.weight(1f),
             )
             MetricCard(
-                label = "Rooms in use",
-                value = items.map { it.location }
-                    .filter { it.isNotBlank() }
-                    .distinct()
-                    .size
+                label = "Needs attention",
+                value = items.count {
+                    it.status == STATUS_DUE_SOON || it.status == STATUS_OVERDUE
+                }
                     .toString()
                     .padStart(2, '0'),
-                hint = "Distinct locations",
+                hint = "Due soon or overdue",
                 modifier = Modifier.weight(1f),
             )
         }
         SmileTabs(
             options = listOf("All items", "Maintenance"),
             selectedIndex = selectedTab,
-            onSelect = onTabChange,
+            onSelect = { selectedTab = it },
         )
 
         if (isLoading) {
@@ -142,18 +145,12 @@ fun EquipmentScreen(
                 text = "Try again",
                 onClick = onRetryClick,
             )
-        } else if (selectedTab == 1) {
-            EmptyState(
-                title = "Nothing scheduled",
-                message = "Maintenance records are not tracked yet.",
-                icon = Icons.Filled.Build,
-            )
         } else if (visibleItems.isEmpty()) {
             val hasItems = items.isNotEmpty()
             EmptyState(
                 title = if (hasItems) "Nothing matches" else "No equipment yet",
                 message = if (hasItems) {
-                    "Try a different search."
+                    "Try a different name or ID."
                 } else {
                     "Add your first asset to start the register."
                 },
@@ -161,21 +158,35 @@ fun EquipmentScreen(
                 actionLabel = if (hasItems) null else "Add asset",
                 onActionClick = onAddClick,
             )
-        } else {
+        } else if (selectedTab == 1) {
             visibleItems.forEach { equipment ->
                 ListRow(
                     icon = Icons.Filled.Build,
                     title = equipment.equipmentName,
-                    subtitle = equipment.location.ifBlank { "No location set" },
+                    subtitle = "${equipment.equipmentID} · Next maintenance " +
+                        formatMaintenanceDate(equipment.maintenanceDate),
                     badgeText = equipment.status,
                     badgeTone = equipmentStatusTone(equipment.status),
                     onClick = { onEquipmentClick(equipment.equipmentName) },
                 )
             }
+        } else {
+            visibleItems.forEach { equipment ->
+                ListRow(
+                    icon = Icons.Filled.Build,
+                    title = equipment.equipmentName,
+                    subtitle = equipment.equipmentID,
+                    badgeText = equipment.status,
+                    badgeTone = equipmentStatusTone(equipment.status),
+                    clickable = false,
+                )
+            }
         }
 
         NoticeCard(
-            text = "Overdue maintenance should be scheduled with the clinic's service partner.",
+            text = "Statuses update automatically: operational, due soon in the last " +
+                "week, overdue after the maintenance date, and under repair while " +
+                "maintenance is in progress.",
         )
     }
 }

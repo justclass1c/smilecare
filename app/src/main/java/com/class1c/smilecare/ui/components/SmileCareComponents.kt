@@ -1096,13 +1096,14 @@ fun ListRow(
     modifier: Modifier = Modifier,
     badgeText: String? = null,
     badgeTone: StatusTone = StatusTone.NEUTRAL,
+    clickable: Boolean = true,
     onClick: () -> Unit = {},
     trailing: @Composable () -> Unit = {},
 ) {
     Surface(
         modifier = modifier
             .fillMaxWidth()
-            .clickable(onClick = onClick),
+            .then(if (clickable) Modifier.clickable(onClick = onClick) else Modifier),
         shape = RoundedCornerShape(12.dp),
         color = MaterialTheme.colorScheme.surface,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),

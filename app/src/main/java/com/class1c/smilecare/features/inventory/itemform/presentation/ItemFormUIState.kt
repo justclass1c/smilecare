@@ -1,6 +1,7 @@
 package com.class1c.smilecare.features.inventory.itemform.presentation
 
 data class ItemFormUIState(
+    val inventoryID: String = "",
     val name: String = "",
     val quantity: String = "",
     val price: String = "",

@@ -22,45 +22,40 @@ class ManageClinicViewModel @Inject constructor(
     private val equipmentRepository: EquipmentRepository,
 ) : ViewModel() {
 
-    private data class ClinicCounts(
-        val users: Int,
-        val services: Int,
-        val inventory: Int,
-        val equipment: Int
-    )
-
     private val _uiState = MutableStateFlow(ManageClinicUIState())
 
     val uiState: StateFlow<ManageClinicUIState> = _uiState.asStateFlow()
 
-    /** Reloads the inventory and equipment counts from Supabase. */
+    /**
+     * Reloads the inventory and equipment counts from Supabase.
+     *
+     * Each total is fetched independently: a failure in one source (for example
+     * the staff list) must never reset the Inventory / Equipment counts to zero.
+     * The two counts shown on the Manage page therefore always reflect the real
+     * number of items and assets whenever their tables are reachable.
+     */
     fun refresh() {
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true, errorMessage = null) }
-            runCatching {
-                ClinicCounts(
-                    users = userRepository.listUsers(3).size,
-                    services = serviceRepository.listServices().size,
-                    inventory = itemRepository.listItems().size,
-                    equipment = equipmentRepository.listEquipment().size
+
+            val inventory = runCatching { itemRepository.listItems().size }
+            val equipment = runCatching { equipmentRepository.listEquipment().size }
+            val users = runCatching { userRepository.listUsers(3).size }.getOrDefault(0)
+            val services = runCatching { serviceRepository.listServices().size }.getOrDefault(0)
+
+            _uiState.update {
+                it.copy(
+                    isLoading = false,
+                    userCount = users,
+                    serviceCount = services,
+                    inventoryCount = inventory.getOrDefault(0),
+                    equipmentCount = equipment.getOrDefault(0),
+                    errorMessage = if (inventory.isFailure || equipment.isFailure) {
+                        "Could not load clinic totals. Check your connection and try again."
+                    } else {
+                        null
+                    },
                 )
-            }.onSuccess { counts ->
-                _uiState.update {
-                    it.copy(
-                        isLoading = false,
-                        userCount = counts.users,
-                        serviceCount = counts.services,
-                        inventoryCount = counts.inventory,
-                        equipmentCount = counts.equipment,
-                    )
-                }
-            }.onFailure {
-                _uiState.update {
-                    it.copy(
-                        isLoading = false,
-                        errorMessage = "Could not load clinic totals. Check your connection and try again.",
-                    )
-                }
             }
         }
     }

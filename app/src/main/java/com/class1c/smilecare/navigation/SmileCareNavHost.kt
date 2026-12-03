@@ -828,8 +828,6 @@ fun SmileCareNavHost(
         composable(Route.Profile.path) {
             val viewModel: ProfileViewModel = hiltViewModel()
             val state by viewModel.uiState.collectAsStateWithLifecycle()
-
-
             ProfileScreen(
                 state = state,
                 onEvent = viewModel::onEvent,

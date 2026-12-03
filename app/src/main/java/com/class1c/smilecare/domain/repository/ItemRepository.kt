@@ -7,6 +7,9 @@ interface ItemRepository {
 
     suspend fun insertItem(item: Item)
 
+    /** Returns the next free inventory id, e.g. `IVT00004`. */
+    suspend fun nextItemId(): String
+
     suspend fun updateItemAmount(itemName: String, quantity: Int)
 
     suspend fun deleteItem(itemName: String)

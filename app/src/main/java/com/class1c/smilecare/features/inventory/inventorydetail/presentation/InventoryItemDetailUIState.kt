@@ -1,6 +1,7 @@
 package com.class1c.smilecare.features.inventory.inventorydetail.presentation
 
 data class InventoryItemDetailUIState(
+    val itemID: String = "",
     val itemName: String = "",
     val amount: String = "",
     val price: Float = 0f,

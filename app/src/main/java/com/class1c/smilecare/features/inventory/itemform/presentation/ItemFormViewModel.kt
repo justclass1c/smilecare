@@ -21,6 +21,15 @@ class ItemFormViewModel @Inject constructor(
 
     val uiState: StateFlow<ItemFormUIState> = _uiState.asStateFlow()
 
+    init {
+        viewModelScope.launch {
+            runCatching { itemRepository.nextItemId() }
+                .onSuccess { id ->
+                    _uiState.update { it.copy(inventoryID = id) }
+                }
+        }
+    }
+
     fun onEvent(event: ItemFormEvent) = when (event) {
         is ItemFormEvent.UpdateName -> _uiState.update {
             it.copy(name = event.name, invalidName = null, errorMessage = null)
