@@ -33,6 +33,8 @@ import com.class1c.smilecare.features.appointments.components.serviceNames
 import com.class1c.smilecare.features.appointments.components.statusLabel
 import com.class1c.smilecare.features.appointments.components.statusTone
 import com.class1c.smilecare.features.appointments.components.totalPrice
+import com.class1c.smilecare.features.payments.components.formatMoney
+import com.class1c.smilecare.features.payments.components.paymentStatusLabel
 import com.class1c.smilecare.ui.components.Avatar
 import com.class1c.smilecare.ui.components.DetailRow
 import com.class1c.smilecare.features.appointments.components.ClinicHoursNote
@@ -64,6 +66,7 @@ fun AppointmentDetailScreen(
     onCancelClick: () -> Unit = {},
     onCompleteClick: () -> Unit = {},
     onIssueInvoiceClick: () -> Unit = {},
+    onViewInvoiceClick: (String) -> Unit = {},
 ) {
     // runs again when coming back from reschedule / cancel / complete, so the data is fresh
     LaunchedEffect(Unit) {
@@ -227,15 +230,23 @@ fun AppointmentDetailScreen(
             )
 
             AppointmentStatus.COMPLETED -> {
+                val payment = state.payment
                 NoticeCard(
-                    text = when (role) {
-                        UserRole.PATIENT -> "Treatment completed. Your visit is in your history."
+                    text = when {
+                        payment != null -> "Treatment completed. Invoice ${payment.paymentID} is " +
+                            "${paymentStatusLabel(payment.status).lowercase()} · ${formatMoney(payment.totalAmount)}."
+                        role == UserRole.PATIENT -> "Treatment completed. Reception will prepare your invoice."
                         else -> "Treatment completed. Reception will prepare the invoice."
                     },
                     tone = StatusTone.SUCCESS,
                 )
-                if (role == UserRole.NURSE) {
-                    PrimaryButton(
+                when {
+                    payment != null -> PrimaryButton(
+                        text = "View invoice",
+                        onClick = { onViewInvoiceClick(payment.paymentID) },
+                        leadingIcon = Icons.AutoMirrored.Filled.ReceiptLong,
+                    )
+                    role == UserRole.NURSE -> PrimaryButton(
                         text = "Issue invoice",
                         onClick = onIssueInvoiceClick,
                         leadingIcon = Icons.AutoMirrored.Filled.ReceiptLong,
@@ -247,12 +258,19 @@ fun AppointmentDetailScreen(
                 if (role == UserRole.PATIENT && !hasStarted) {
                     NoticeCard(text = "Please arrive 10 minutes early and bring your NRIC.")
                 }
-                // dentist and nurse can complete any time while it is still scheduled
+                // dentist and nurse can only complete once the appointment time has started
                 if (role != UserRole.PATIENT) {
-                    PrimaryButton(
-                        text = "Complete appointment",
-                        onClick = onCompleteClick,
-                    )
+                    if (hasStarted) {
+                        PrimaryButton(
+                            text = "Complete appointment",
+                            onClick = onCompleteClick,
+                        )
+                    } else {
+                        NoticeCard(
+                            text = "This appointment can be completed from " +
+                                "${formatTime(appointment.startTime)} on ${formatDate(appointment.date)}.",
+                        )
+                    }
                 }
                 // changing or cancelling is only allowed before the appointment starts
                 if (role != UserRole.DENTIST && !hasStarted) {

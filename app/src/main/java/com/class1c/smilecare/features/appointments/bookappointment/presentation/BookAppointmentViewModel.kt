@@ -36,7 +36,7 @@ class BookAppointmentViewModel @Inject constructor(
 
     init {
         val user = userSession.currentUser.value
-        // a patient always books for himself, the nurse has to pick a patient
+        // a patient always books for themselves, the nurse has to pick a patient
         _uiState.update {
             it.copy(
                 isNurse = user is Nurse,

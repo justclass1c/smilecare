@@ -34,7 +34,7 @@ class ScheduleViewModel @Inject constructor(
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true, errorMessage = null) }
             runCatching {
-                // dentist sees his own schedule, anyone else (nurse) sees the whole clinic
+                // dentist sees their own schedule, anyone else (nurse) sees the whole clinic
                 if (user is Dentist) {
                     appointmentRepository.listAppointmentsForDentist(user.id)
                 } else {

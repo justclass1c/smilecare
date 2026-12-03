@@ -3,8 +3,10 @@ package com.class1c.smilecare.features.appointments.appointmentdetail.presentati
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.class1c.smilecare.di.UserSession
+import com.class1c.smilecare.domain.model.AppointmentStatus
 import com.class1c.smilecare.domain.model.user.Patient
 import com.class1c.smilecare.domain.repository.AppointmentRepository
+import com.class1c.smilecare.domain.repository.PaymentRepository
 import com.class1c.smilecare.domain.repository.UserRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -18,6 +20,7 @@ import javax.inject.Inject
 class AppointmentDetailViewModel @Inject constructor(
     private val appointmentRepository: AppointmentRepository,
     private val userRepository: UserRepository,
+    private val paymentRepository: PaymentRepository,
     private val userSession: UserSession,
 ) : ViewModel() {
 
@@ -49,6 +52,13 @@ class AppointmentDetailViewModel @Inject constructor(
                         val patient = runCatching { userRepository.getUserById(appointment.patientID) }
                             .getOrNull() as? Patient
                         _uiState.update { it.copy(patient = patient) }
+                    }
+
+                    // a completed visit may already have its invoice
+                    if (appointment.status == AppointmentStatus.COMPLETED) {
+                        val payment = runCatching { paymentRepository.getPaymentForAppointment(appointmentId) }
+                            .getOrNull()
+                        _uiState.update { it.copy(payment = payment) }
                     }
                 }
                 .onFailure { error ->

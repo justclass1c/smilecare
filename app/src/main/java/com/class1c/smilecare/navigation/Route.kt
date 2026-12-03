@@ -96,6 +96,27 @@ sealed interface Route {
         override val path: String = "payments"
     }
 
+    data object IssueInvoice : Route {
+        const val ID_ARG: String = "appointmentId"
+        override val path: String = "issue-invoice/{$ID_ARG}"
+
+        fun create(appointmentId: String): String = "issue-invoice/$appointmentId"
+    }
+
+    data object InvoiceDetail : Route {
+        const val ID_ARG: String = "paymentId"
+        override val path: String = "invoice-detail/{$ID_ARG}"
+
+        fun create(paymentId: String): String = "invoice-detail/$paymentId"
+    }
+
+    data object PayInvoice : Route {
+        const val ID_ARG: String = "paymentId"
+        override val path: String = "pay-invoice/{$ID_ARG}"
+
+        fun create(paymentId: String): String = "pay-invoice/$paymentId"
+    }
+
     data object Services : Route {
         override val path: String = "services"
     }
