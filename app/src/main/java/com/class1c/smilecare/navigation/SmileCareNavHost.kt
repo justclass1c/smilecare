@@ -60,6 +60,8 @@ import com.class1c.smilecare.features.payments.presentation.PaymentsScreen
 import com.class1c.smilecare.features.payments.presentation.PaymentsViewModel
 import com.class1c.smilecare.features.patients.presentation.PatientDetailScreen
 import com.class1c.smilecare.features.user.presentation.UsersScreen
+import com.class1c.smilecare.features.profile.changepassword.presentation.ChangePasswordScreen
+import com.class1c.smilecare.features.profile.changepassword.presentation.ChangePasswordViewModel
 import com.class1c.smilecare.features.profile.editprofile.presentation.EditProfileViewModel
 import com.class1c.smilecare.features.profile.editprofile.presentation.EditProfileScreen
 import com.class1c.smilecare.features.profile.presentation.ProfileEvent
@@ -834,7 +836,9 @@ fun SmileCareNavHost(
                 onEditProfileClick = {
                     navController.navigate(Route.EditProfile.create(state.user?.id.orEmpty()))
                 },
-                onChangePasswordClick = {},
+                onChangePasswordClick = {
+                    navController.navigate(Route.ChangePassword.path)
+                },
                 onLogoutClick = {
                     viewModel.onEvent(ProfileEvent.LogOut)
                     navController.navigate(Route.Login.path) {
@@ -860,6 +864,23 @@ fun SmileCareNavHost(
             EditProfileScreen(
                 state = state,
                 event = viewModel::onEvent,
+                onBackClick = {
+                    navController.popBackStack()
+                },
+            )
+
+            LaunchedEffect(state.saved) {
+                if (state.saved) navController.popBackStack()
+            }
+        }
+
+        composable(Route.ChangePassword.path) {
+            val viewModel: ChangePasswordViewModel = hiltViewModel()
+            val state by viewModel.uiState.collectAsStateWithLifecycle()
+
+            ChangePasswordScreen(
+                state = state,
+                onEvent = viewModel::onEvent,
                 onBackClick = {
                     navController.popBackStack()
                 },

@@ -9,6 +9,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
 import javax.inject.Inject
 
 @HiltViewModel
@@ -19,6 +21,7 @@ class HomeViewModel @Inject constructor(
     val uiState: StateFlow<HomeUIState> = _uiState.asStateFlow()
 
     init {
+        _uiState.update { it.copy(date = LocalDate.now().format(DateTimeFormatter.ofPattern("EEEE, dd MMMM")).uppercase()) }
         viewModelScope.launch {
             userSession.currentUser.collect { user ->
                 _uiState.update { it.copy(user = user) }

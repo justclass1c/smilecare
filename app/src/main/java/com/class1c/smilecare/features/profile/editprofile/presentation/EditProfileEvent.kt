@@ -1,7 +1,7 @@
 package com.class1c.smilecare.features.profile.editprofile.presentation
 
 enum class EditProfileField {
-    NAME, EMAIL, PHONENO, ALLERGIES
+    NAME, EMAIL, PHONENO, ALLERGIES, PASSWORD, CONFIRMPASSWORD
 }
 
 sealed interface EditProfileEvent {

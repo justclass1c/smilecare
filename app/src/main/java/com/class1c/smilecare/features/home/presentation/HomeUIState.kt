@@ -1,9 +1,12 @@
 package com.class1c.smilecare.features.home.presentation
 
 import com.class1c.smilecare.domain.model.user.User
+import java.time.LocalDateTime
+import java.time.format.DateTimeFormatter
 
 data class HomeUIState(
     val user: User? = null,
+    val date: String = "",
 
     // role-specific counters (filled by the ViewModel from repositories later)
     val todayAppointmentCount: Int = 0,

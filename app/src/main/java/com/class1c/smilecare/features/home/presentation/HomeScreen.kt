@@ -60,6 +60,7 @@ fun HomeScreen(
     ) {
         HomeGreeting(
             username = state.user?.name ?: "Guest", // TODO: truncate
+            date = state.date,
             role = role,
             onNotificationsClick = onNotificationsClick,
         )
@@ -147,6 +148,7 @@ fun HomeScreen(
 @Composable
 private fun HomeGreeting(
     username: String,
+    date: String,
     role: UserRole,
     onNotificationsClick: () -> Unit,
 ) {
@@ -157,7 +159,7 @@ private fun HomeGreeting(
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(
-                text = "DAY, DD MONTH",
+                text = date,
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 fontWeight = FontWeight.Medium,

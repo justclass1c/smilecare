@@ -31,6 +31,10 @@ data class StaffAccountFormUIState(
     // nurse-exclusive fields
     val nurseId: String = "",
 
+    // nurse authorization for edits (mock key = typed secret for now)
+    val encryptionKey: String = "",
+    val invalidEncryptionKey: String? = null,
+
     // validation states
     // nullable error message: null = field is valid, non-null = reason shown to the user
     val invalidName: String? = null,
@@ -52,6 +56,7 @@ data class StaffAccountFormUIState(
 
     // true when account creation succeeded (navigation trigger)
     val isRegistered: Boolean = false,
+    val successTitle: String = "",
     val successMessage: String? = null,
 
     val error: String? = null

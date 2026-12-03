@@ -21,6 +21,7 @@ import androidx.compose.ui.unit.dp
 import com.class1c.smilecare.domain.model.user.UserRole
 import com.class1c.smilecare.ui.components.NoticeCard
 import com.class1c.smilecare.ui.components.PrimaryButton
+import com.class1c.smilecare.ui.components.SectionTitle
 import com.class1c.smilecare.ui.components.SmileScreen
 import com.class1c.smilecare.ui.components.SmileTabs
 import com.class1c.smilecare.ui.components.SmileTextField
@@ -141,6 +142,30 @@ fun EditProfileScreen(
                 )
             }
         }
+
+        SectionTitle(title = "Confirm your identity")
+        SmileTextField(
+            label = "Current password *",
+            value = state.password,
+            onValueChange = { event(EditProfileEvent.UpdatePassword(it)) },
+            onBlur = { event(EditProfileEvent.ValidateInput(EditProfileField.PASSWORD)) },
+            placeholder = "Enter your current password",
+            isError = state.invalidPassword != null,
+            errorText = state.invalidPassword,
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+            visualTransformation = PasswordTransformation,
+        )
+        SmileTextField(
+            label = "Confirm current password *",
+            value = state.confirmPassword,
+            onValueChange = { event(EditProfileEvent.UpdateConfirmPassword(it)) },
+            onBlur = { event(EditProfileEvent.ValidateInput(EditProfileField.CONFIRMPASSWORD)) },
+            placeholder = "Re-enter your current password",
+            isError = state.invalidConfirmPassword != null,
+            errorText = state.invalidConfirmPassword,
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+            visualTransformation = PasswordTransformation,
+        )
 
         PrimaryButton(
             text = "Save changes",

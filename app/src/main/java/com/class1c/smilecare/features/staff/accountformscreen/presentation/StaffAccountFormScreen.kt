@@ -188,31 +188,42 @@ fun StaffAccountFormScreen(
                 placeholder = "General Dentistry",
             )
         }
-        if (!isEditing) {
+        SmileTextField(
+            label = if (isEditing) "Your password *" else "Password *",
+            value = state.password,
+            onValueChange = { onEvent(StaffAccountFormEvent.UpdatePassword(it)) },
+            placeholder = if (isEditing) "Enter your password to confirm" else "At least 8 characters with a number",
+            onBlur = { onEvent(StaffAccountFormEvent.ValidateInput(StaffAccountFormField.PASSWORD)) },
+            isError = state.invalidPassword != null,
+            errorText = state.invalidPassword,
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+            visualTransformation = PasswordVisualTransformation(),
+        )
+
+        SmileTextField(
+            label = if (isEditing) "Confirm your password *" else "Confirm password *",
+            value = state.confirmPassword,
+            onValueChange = { onEvent(StaffAccountFormEvent.UpdateConfirmPassword(state.password, it)) },
+            onBlur = { onEvent(StaffAccountFormEvent.ValidateInput(StaffAccountFormField.CONFIRMPASSWORD)) },
+            placeholder = "Re-enter your password",
+            isError = state.invalidConfirmPassword != null,
+            errorText = state.invalidConfirmPassword,
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+            visualTransformation = PasswordVisualTransformation(),
+        )
+
+        if (isEditing) {
             SmileTextField(
-                label = "Password *",
-                value = state.password,
-                onValueChange = { onEvent(StaffAccountFormEvent.UpdatePassword(it)) },
-                placeholder = "At least 8 characters with a number",
-                onBlur = { onEvent(StaffAccountFormEvent.ValidateInput(StaffAccountFormField.PASSWORD)) },
-                isError = state.invalidPassword != null,
-                errorText = state.invalidPassword,
+                label = "Encryption key *",
+                value = state.encryptionKey,
+                onValueChange = { onEvent(StaffAccountFormEvent.UpdateEncryptionKey(it)) },
+                placeholder = "Enter your encryption key",
+                isError = state.invalidEncryptionKey != null,
+                errorText = state.invalidEncryptionKey,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                 visualTransformation = PasswordVisualTransformation(),
             )
-
-            SmileTextField(
-                label = "Confirm password *",
-                value = state.confirmPassword,
-                onValueChange = { onEvent(StaffAccountFormEvent.UpdateConfirmPassword(state.password, it)) },
-                onBlur = { onEvent(StaffAccountFormEvent.ValidateInput(StaffAccountFormField.CONFIRMPASSWORD)) },
-                placeholder = "Re-enter your password",
-                isError = state.invalidConfirmPassword != null,
-                errorText = state.invalidConfirmPassword,
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-                visualTransformation = PasswordVisualTransformation(),
-            )
-
+        } else {
             Text(
                 text = "The password must include:\n" +
                         "- At least 8 characters\n" +
@@ -248,7 +259,7 @@ fun StaffAccountFormScreen(
         state.successMessage?.let { message ->
             AlertDialog( // TODO: Design to match
                 onDismissRequest = { onEvent(StaffAccountFormEvent.DismissSuccess) },
-                title = { Text("Registration Successful!") },
+                title = { Text(state.successTitle) },
                 text = { Text(message) },
                 confirmButton = {
                     TextButton(onClick = { onEvent(StaffAccountFormEvent.DismissSuccess) }) {

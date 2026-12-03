@@ -215,4 +215,8 @@ sealed interface Route {
 
         fun create(userId: String): String = "edit-profile/$userId"
     }
+
+    data object ChangePassword : Route {
+        override val path: String = "change-password"
+    }
 }

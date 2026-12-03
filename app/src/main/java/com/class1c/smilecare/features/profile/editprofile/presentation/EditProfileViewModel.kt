@@ -1,6 +1,5 @@
 package com.class1c.smilecare.features.profile.editprofile.presentation
 
-import android.util.Patterns
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -11,6 +10,10 @@ import com.class1c.smilecare.domain.model.user.Patient
 import com.class1c.smilecare.domain.model.user.UserRole
 import com.class1c.smilecare.domain.repository.UserRepository
 import com.class1c.smilecare.navigation.Route
+import com.class1c.smilecare.util.validateAllergies
+import com.class1c.smilecare.util.validateEmail
+import com.class1c.smilecare.util.validateName
+import com.class1c.smilecare.util.validatePhoneNo
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -35,8 +38,8 @@ class EditProfileViewModel @Inject constructor(
         is EditProfileEvent.UpdateNRIC -> _uiState.update { it.copy(nric = event.nric, error = null) }
         is EditProfileEvent.UpdateEmail -> _uiState.update { it.copy(email = event.email, error = null) }
         is EditProfileEvent.UpdatePhoneNo -> _uiState.update { it.copy(phoneNo = event.phoneNo, error = null) }
-        is EditProfileEvent.UpdatePassword -> _uiState.update { it.copy(password = event.password, error = null) }
-        is EditProfileEvent.UpdateConfirmPassword -> _uiState.update { it.copy(confirmPassword = event.confirmPassword, error = null) }
+        is EditProfileEvent.UpdatePassword -> _uiState.update { it.copy(password = event.password, invalidPassword = null, error = null) }
+        is EditProfileEvent.UpdateConfirmPassword -> _uiState.update { it.copy(confirmPassword = event.confirmPassword, invalidConfirmPassword = null, error = null) }
         is EditProfileEvent.UpdateAllergies -> _uiState.update { it.copy(allergies = event.allergies, error = null) }
         is EditProfileEvent.UpdateMedicalNotes -> _uiState.update { it.copy(medicalNotes = event.medicalNotes, error = null) }
         EditProfileEvent.ToggleHasInsurance -> _uiState.update { it.copy(hasInsurance = !it.hasInsurance) }
@@ -46,6 +49,8 @@ class EditProfileViewModel @Inject constructor(
                 EditProfileField.EMAIL -> it.copy(invalidEmail = validateEmail(it.email))
                 EditProfileField.PHONENO -> it.copy(invalidPhoneNo = validatePhoneNo(it.phoneNo))
                 EditProfileField.ALLERGIES -> it.copy(invalidAllergies = validateAllergies(it.allergies))
+                EditProfileField.PASSWORD -> it.copy(invalidPassword = if (it.password.isBlank()) "Enter your current password." else null)
+                EditProfileField.CONFIRMPASSWORD -> it.copy(invalidConfirmPassword = if (it.confirmPassword != it.password) "Passwords do not match." else null)
             }
         }
         EditProfileEvent.SaveProfile -> {
@@ -54,20 +59,28 @@ class EditProfileViewModel @Inject constructor(
             val emailErr = validateEmail(state.email)
             val phoneErr = validatePhoneNo(state.phoneNo)
             val allergiesErr = validateAllergies(state.allergies)
+            val passwordErr = if (state.password.isBlank()) "Enter your current password." else null
+            val confirmErr = if (state.confirmPassword != state.password) "Passwords do not match." else null
 
-            if (nameErr != null || emailErr != null || phoneErr != null || allergiesErr != null) {
+            if (nameErr != null || emailErr != null || phoneErr != null || allergiesErr != null || passwordErr != null || confirmErr != null) {
                 _uiState.update {
                     it.copy(
                         invalidName = nameErr,
                         invalidEmail = emailErr,
                         invalidPhoneNo = phoneErr,
-                        invalidAllergies = allergiesErr
+                        invalidAllergies = allergiesErr,
+                        invalidPassword = passwordErr,
+                        invalidConfirmPassword = confirmErr
                     )
                 }
             } else if (state.userId.isBlank()) {
                 _uiState.update { it.copy(error = "No account selected") }
             } else {
-                val updated = when (state.role) {
+                val currentUser = userSession.currentUser.value
+                if (currentUser == null || currentUser.id != state.userId) {
+                    _uiState.update { it.copy(error = "No logged-in account found") }
+                } else {
+                    val updated = when (state.role) {
                     UserRole.PATIENT -> Patient(
                         id = state.userId,
                         name = state.fullName,
@@ -108,41 +121,40 @@ class EditProfileViewModel @Inject constructor(
 
                 viewModelScope.launch {
                     _uiState.update { it.copy(isSaving = true, error = null) }
-                    runCatching { userRepository.updateUser(updated) }
-                        .onSuccess {
-                            _uiState.update { it.copy(isSaving = false, saved = true) }
-                            userSession.setCurrentUser(updated)
+                    runCatching { userRepository.loginUser(currentUser.email, state.password) }
+                        .onSuccess { match ->
+                            if (match?.id != currentUser.id) {
+                                _uiState.update { it.copy(isSaving = false, invalidPassword = "Current password is incorrect.") }
+                            } else {
+                                runCatching { userRepository.updateUser(updated) }
+                                    .onSuccess {
+                                        _uiState.update {
+                                            it.copy(
+                                                isSaving = false,
+                                                saved = true,
+                                                password = "",
+                                                confirmPassword = ""
+                                            )
+                                        }
+                                        userSession.setCurrentUser(updated)
+                                    }
+                                    .onFailure {
+                                        _uiState.update {
+                                            it.copy(isSaving = false, error = "Failed to save changes. Check your connection and try again.")
+                                        }
+                                    }
+                            }
                         }
                         .onFailure {
                             _uiState.update {
-                                it.copy(isSaving = false, error = "Failed to save changes. Check your connection and try again.")
+                                it.copy(isSaving = false, error = "Could not verify your current password. Check your connection and try again.")
                             }
                         }
+                }
                 }
             }
         }
     }
-
-    private fun validateName(name: String): String? = when {
-        name.isBlank() -> "Name cannot be empty."
-        name.length > 50 -> "Name cannot be longer than 50 characters."
-        else -> null
-    }
-
-    private fun validateEmail(email: String): String? = when {
-        email.isBlank() -> "Email cannot be empty."
-        !Patterns.EMAIL_ADDRESS.matcher(email).matches() -> "Invalid email."
-        else -> null
-    }
-
-    private fun validatePhoneNo(phoneNo: String): String? = when {
-        phoneNo.isBlank() -> "Phone number cannot be empty."
-        !Regex("""^01\d-\d{7,8}$""").matches(phoneNo) -> "Invalid phone number."
-        else -> null
-    }
-
-    private fun validateAllergies(allergies: String): String? =
-        if (allergies.length > 50) "Cannot be longer than 50 characters." else null
 
     init {
         val userId = savedStateHandle.get<String>(Route.EditProfile.ID_ARG).orEmpty()

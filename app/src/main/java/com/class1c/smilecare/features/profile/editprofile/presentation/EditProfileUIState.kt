@@ -27,6 +27,8 @@ data class EditProfileUIState(
     val invalidEmail: String? = null,
     val invalidPhoneNo: String? = null,
     val invalidAllergies: String? = null,
+    val invalidPassword: String? = null,
+    val invalidConfirmPassword: String? = null,
 
     // other states
     val isLoading: Boolean = false,
