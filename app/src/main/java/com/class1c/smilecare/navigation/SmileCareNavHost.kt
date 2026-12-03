@@ -49,7 +49,14 @@ import com.class1c.smilecare.features.inventory.presentation.InventoryViewModel
 import com.class1c.smilecare.features.lucky.presentation.LuckyDrawScreen
 import com.class1c.smilecare.features.manage.presentation.ManageClinicScreen
 import com.class1c.smilecare.features.manage.presentation.ManageClinicViewModel
+import com.class1c.smilecare.features.payments.invoicedetail.presentation.InvoiceDetailScreen
+import com.class1c.smilecare.features.payments.invoicedetail.presentation.InvoiceDetailViewModel
+import com.class1c.smilecare.features.payments.issueinvoice.presentation.IssueInvoiceScreen
+import com.class1c.smilecare.features.payments.issueinvoice.presentation.IssueInvoiceViewModel
+import com.class1c.smilecare.features.payments.payinvoice.presentation.PayInvoiceScreen
+import com.class1c.smilecare.features.payments.payinvoice.presentation.PayInvoiceViewModel
 import com.class1c.smilecare.features.payments.presentation.PaymentsScreen
+import com.class1c.smilecare.features.payments.presentation.PaymentsViewModel
 import com.class1c.smilecare.features.patients.presentation.PatientDetailScreen
 import com.class1c.smilecare.features.user.presentation.UsersScreen
 import com.class1c.smilecare.features.profile.editprofile.presentation.EditProfileViewModel
@@ -227,7 +234,10 @@ fun SmileCareNavHost(
                     navController.navigate(Route.CompleteAppointment.create(appointmentId))
                 },
                 onIssueInvoiceClick = {
-                    // TODO: payment module
+                    navController.navigate(Route.IssueInvoice.create(appointmentId))
+                },
+                onViewInvoiceClick = { paymentId ->
+                    navController.navigate(Route.InvoiceDetail.create(paymentId))
                 },
             )
         }
@@ -417,12 +427,86 @@ fun SmileCareNavHost(
         }
 
         composable(Route.Payments.path) {
+            val viewModel: PaymentsViewModel = hiltViewModel()
+            val state by viewModel.uiState.collectAsStateWithLifecycle()
+
+            LaunchedEffect(Unit) {
+                viewModel.refresh()
+            }
+
             PaymentsScreen(
                 role = role,
-                onPayClick = {},
-                onInvoiceClick = { invoiceId -> },
-                onFilterClick = {},
+                state = state,
+                onEvent = viewModel::onEvent,
+                onInvoiceClick = { paymentId ->
+                    navController.navigate(Route.InvoiceDetail.create(paymentId))
+                },
                 onNavigate = navigateToTab,
+            )
+        }
+
+        composable(Route.IssueInvoice.path) { backStackEntry ->
+            val viewModel: IssueInvoiceViewModel = hiltViewModel()
+            val state by viewModel.uiState.collectAsStateWithLifecycle()
+            IssueInvoiceScreen(
+                appointmentId = backStackEntry.arguments
+                    ?.getString(Route.IssueInvoice.ID_ARG)
+                    .orEmpty(),
+                state = state,
+                onEvent = viewModel::onEvent,
+                onBackClick = {
+                    navController.popBackStack()
+                },
+                // replace this screen with the new invoice, so back goes to the appointment
+                onIssued = { paymentId ->
+                    navController.navigate(Route.InvoiceDetail.create(paymentId)) {
+                        popUpTo(Route.IssueInvoice.path) { inclusive = true }
+                    }
+                },
+                onViewInvoiceClick = { paymentId ->
+                    navController.navigate(Route.InvoiceDetail.create(paymentId)) {
+                        popUpTo(Route.IssueInvoice.path) { inclusive = true }
+                    }
+                },
+            )
+        }
+
+        composable(Route.InvoiceDetail.path) { backStackEntry ->
+            val viewModel: InvoiceDetailViewModel = hiltViewModel()
+            val state by viewModel.uiState.collectAsStateWithLifecycle()
+            val paymentId = backStackEntry.arguments
+                ?.getString(Route.InvoiceDetail.ID_ARG)
+                .orEmpty()
+            InvoiceDetailScreen(
+                role = role,
+                paymentId = paymentId,
+                state = state,
+                onEvent = viewModel::onEvent,
+                onBackClick = {
+                    navController.popBackStack()
+                },
+                onPayByCardClick = {
+                    navController.navigate(Route.PayInvoice.create(paymentId))
+                },
+            )
+        }
+
+        composable(Route.PayInvoice.path) { backStackEntry ->
+            val viewModel: PayInvoiceViewModel = hiltViewModel()
+            val state by viewModel.uiState.collectAsStateWithLifecycle()
+            PayInvoiceScreen(
+                paymentId = backStackEntry.arguments
+                    ?.getString(Route.PayInvoice.ID_ARG)
+                    .orEmpty(),
+                state = state,
+                onEvent = viewModel::onEvent,
+                onBackClick = {
+                    navController.popBackStack()
+                },
+                // back to the invoice, which reloads and now shows the receipt
+                onDoneClick = {
+                    navController.popBackStack()
+                },
             )
         }
 

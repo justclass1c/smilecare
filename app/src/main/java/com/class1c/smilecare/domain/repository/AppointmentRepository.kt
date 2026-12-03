@@ -25,10 +25,11 @@ interface AppointmentRepository {
 
     suspend fun cancelAppointment(appointmentId: String)
 
+    // one all-or-nothing step in the database (complete_appointment). the end time is
+    // set by the server, and it refuses if the appointment has not started yet
     suspend fun completeAppointment(
         appointmentId: String,
         serviceIds: List<String>,
         clinicalNotes: String,
-        endTime: String,
     )
 }

@@ -8,8 +8,13 @@ import com.class1c.smilecare.domain.model.Appointment
 import com.class1c.smilecare.domain.repository.AppointmentRepository
 import io.github.jan.supabase.SupabaseClient
 import io.github.jan.supabase.postgrest.from
+import io.github.jan.supabase.postgrest.postgrest
 import io.github.jan.supabase.postgrest.query.Columns
 import io.github.jan.supabase.postgrest.query.Order
+import kotlinx.serialization.json.add
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
+import kotlinx.serialization.json.putJsonArray
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -62,7 +67,9 @@ class AppointmentRepositoryImpl @Inject constructor(
             .map { it.toDomain() }
     }
 
-    override suspend fun bookAppointment(appointment: Appointment, serviceId: String): String {
+    // the database trigger checks the slot again, so a
+    // modified app still cannot book a past slot, a Sunday or more than 14 days ahead
+    override suspend fun bookAppointment(appointment: Appointment, serviceId: String): String = withFriendlyErrors {
         val newId = generateAppointmentId()
 
         supabase.from(TABLE).insert(
@@ -80,7 +87,7 @@ class AppointmentRepositoryImpl @Inject constructor(
         supabase.from(SERVICES_TABLE).insert(
             AppointmentServiceRow(appointmentId = newId, serviceId = serviceId)
         )
-        return newId
+        newId
     }
 
     override suspend fun rescheduleAppointment(
@@ -89,25 +96,29 @@ class AppointmentRepositoryImpl @Inject constructor(
         date: String,
         startTime: String
     ) {
-        supabase.from(TABLE).update(
-            {
-                set("dentist_id", dentistId)
-                set("date", date)
-                set("start_time", startTime)
+        withFriendlyErrors {
+            supabase.from(TABLE).update(
+                {
+                    set("dentist_id", dentistId)
+                    set("date", date)
+                    set("start_time", startTime)
+                }
+            ) {
+                filter { eq("appointment_id", appointmentId) }
             }
-        ) {
-            filter { eq("appointment_id", appointmentId) }
         }
     }
 
     override suspend fun cancelAppointment(appointmentId: String) {
         // no rows are deleted, the appointment is only marked as cancelled
-        supabase.from(TABLE).update(
-            {
-                set("status", "cancelled")
+        withFriendlyErrors {
+            supabase.from(TABLE).update(
+                {
+                    set("status", "cancelled")
+                }
+            ) {
+                filter { eq("appointment_id", appointmentId) }
             }
-        ) {
-            filter { eq("appointment_id", appointmentId) }
         }
     }
 
@@ -115,24 +126,18 @@ class AppointmentRepositoryImpl @Inject constructor(
         appointmentId: String,
         serviceIds: List<String>,
         clinicalNotes: String,
-        endTime: String
     ) {
-        // replace the booked service with the services that were actually done
-        supabase.from(SERVICES_TABLE).delete {
-            filter { eq("appointment_id", appointmentId) }
-        }
-        supabase.from(SERVICES_TABLE).insert(
-            serviceIds.map { AppointmentServiceRow(appointmentId = appointmentId, serviceId = it) }
-        )
-
-        supabase.from(TABLE).update(
-            {
-                set("status", "completed")
-                set("end_time", endTime)
-                set("clinical_notes", clinicalNotes)
-            }
-        ) {
-            filter { eq("appointment_id", appointmentId) }
+        // complete_appointment() in the database replaces the
+        // services and marks it completed in one step, so it can never be half done
+        withFriendlyErrors {
+            supabase.postgrest.rpc(
+                "complete_appointment",
+                buildJsonObject {
+                    put("p_appointment_id", appointmentId)
+                    putJsonArray("p_service_ids") { serviceIds.forEach { add(it) } }
+                    put("p_clinical_notes", clinicalNotes)
+                },
+            )
         }
     }
 

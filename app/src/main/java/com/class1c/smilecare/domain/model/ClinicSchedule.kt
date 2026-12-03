@@ -5,14 +5,8 @@ import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
 
-/**
- * Opening hours and booking rules of the clinic.
- *
- * Mon - Sat, 9am - 5pm, lunch break 1pm - 2pm, closed on Sunday.
- * Every appointment is one hour long.
- *
- * Kept as plain Kotlin (no Supabase) so the double booking check can be unit tested.
- */
+// clinic hours and booking rules: Mon - Sat 9am - 5pm, lunch 1 - 2pm, 1 hour slots.
+// plain kotlin (no supabase) so the double booking check can be unit tested
 object ClinicSchedule {
 
     // start time of every one hour slot in a day
@@ -37,7 +31,7 @@ object ClinicSchedule {
         return !now.isBefore(slotStart)
     }
 
-    // a dentist is busy if he already has a scheduled appointment at the same date and time.
+    // a dentist is busy if they already have a scheduled appointment at the same date and time.
     // ignoreAppointmentId is used when rescheduling, so the appointment does not clash with itself
     fun isDentistBusy(
         booked: List<Appointment>,
