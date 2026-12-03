@@ -16,6 +16,7 @@ import io.github.jan.supabase.SupabaseClient
 import io.github.jan.supabase.postgrest.from
 import io.github.jan.supabase.postgrest.query.Columns
 import io.github.jan.supabase.postgrest.query.Order
+import com.class1c.smilecare.util.sha256
 import java.time.Instant
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -35,7 +36,7 @@ class UserRepositoryImpl @Inject constructor(
                 userId = user.id,
                 name = user.name,
                 email = user.email,
-                password = user.password,
+                password = user.password.sha256(),
                 nric = user.nric,
                 phoneNo = user.phoneNo,
                 dateOfBirth = LocalDate.parse(user.dateOfBirth, DateTimeFormatter.ofPattern("dd/MM/yyyy"))
@@ -94,7 +95,7 @@ class UserRepositoryImpl @Inject constructor(
                 eq("is_deleted", false)
             }
         }.decodeSingleOrNull<UserRow>()
-            ?.takeIf { it.password == password }
+            ?.takeIf { it.password == password.sha256() }
 
         when(target?.role) {
             "patient" -> {
@@ -255,7 +256,7 @@ class UserRepositoryImpl @Inject constructor(
                 .format(DateTimeFormatter.ISO_LOCAL_DATE))
             set("gender", user.gender.toString().uppercase())
             if (user.password.isNotBlank()) {
-                set("password", user.password)
+                set("password", user.password.sha256())
             }
             // role and staff IDs are system-owned — never in the update payload
         }) {
@@ -391,6 +392,5 @@ class UserRepositoryImpl @Inject constructor(
         LocalDate.parse(date, DateTimeFormatter.ISO_LOCAL_DATE)
             .format(DateTimeFormatter.ofPattern("dd/MM/yyyy"))
     }.getOrDefault(date)
-
 }
 

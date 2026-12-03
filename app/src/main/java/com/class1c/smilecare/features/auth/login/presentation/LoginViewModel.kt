@@ -38,7 +38,6 @@ class LoginViewModel @Inject constructor(
                     }
                 }.onFailure { e -> _uiState.update { it.copy(isLoading = false, loginError = "Something went wrong. Ensure your network connection is stable and try again.") } }
             }
-
         }
     }
 }

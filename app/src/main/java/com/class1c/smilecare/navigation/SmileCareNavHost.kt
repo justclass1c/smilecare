@@ -73,6 +73,7 @@ import com.class1c.smilecare.features.servicesscreen.presentation.ServicesScreen
 import com.class1c.smilecare.features.services.servicesformscreen.presentation.ServiceFormViewModel
 import com.class1c.smilecare.features.servicesscreen.presentation.ServicesScreenViewModel
 import com.class1c.smilecare.features.staff.presentation.DeleteStaffAccountScreen
+import com.class1c.smilecare.features.staff.presentation.DeleteStaffAccountViewModel
 import com.class1c.smilecare.features.staff.presentation.UserAccountDetailsScreen
 import com.class1c.smilecare.features.staff.accountformscreen.presentation.StaffAccountFormScreen
 import com.class1c.smilecare.features.staff.accountformscreen.presentation.StaffAccountFormViewModel
@@ -641,21 +642,23 @@ fun SmileCareNavHost(
             )
         }
 
-        composable(Route.DeleteStaffAccount.path) { backStackEntry ->
-            val staffId = backStackEntry.arguments
-                ?.getString(Route.DeleteStaffAccount.ID_ARG)
-                ?: "staff-1"
+        composable(Route.DeleteStaffAccount.path) {
+            val viewModel: DeleteStaffAccountViewModel = hiltViewModel()
+            val state by viewModel.uiState.collectAsStateWithLifecycle()
+
             DeleteStaffAccountScreen(
+                state = state,
+                onEvent = viewModel::onEvent,
                 onBackClick = {
                     navController.popBackStack()
                 },
-                onCancelClick = {
-                    navController.popBackStack()
-                },
-                onDeleteClick = {
-                    navController.popBackStack()
-                },
             )
+
+            LaunchedEffect(state.deleted) {
+                if (state.deleted) {
+                    navController.popBackStack(Route.StaffAccounts.path, inclusive = false)
+                }
+            }
         }
 
         composable(Route.Inventory.path) {
