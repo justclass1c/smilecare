@@ -33,6 +33,8 @@ import com.class1c.smilecare.features.auth.login.presentation.LoginViewModel
 import com.class1c.smilecare.features.auth.register.presentation.RegisterScreen
 import com.class1c.smilecare.features.auth.presentation.SplashScreen
 import com.class1c.smilecare.features.auth.register.presentation.RegisterViewModel
+import com.class1c.smilecare.features.chat.presentation.ChatScreen
+import com.class1c.smilecare.features.chat.presentation.ChatViewModel
 import com.class1c.smilecare.features.home.presentation.HomeScreen
 import com.class1c.smilecare.features.home.presentation.HomeViewModel
 import com.class1c.smilecare.features.inventory.equipmentdetail.presentation.EquipmentDetailScreen
@@ -187,6 +189,9 @@ fun SmileCareNavHost(
                 },
                 onSecondaryQuickActionClick = {
                     navigateToTab(Route.Services)
+                },
+                onChatClick = {
+                    navController.navigate(Route.Chat.path)
                 },
                 onNavigate = navigateToTab,
             )
@@ -430,6 +435,22 @@ fun SmileCareNavHost(
                 },
                 onAppointmentClick = { appointmentId ->
                     navController.navigate(Route.AppointmentDetail.create(appointmentId))
+                },
+            )
+        }
+
+        composable(Route.Chat.path) {
+            val viewModel: ChatViewModel = hiltViewModel()
+            val state by viewModel.uiState.collectAsStateWithLifecycle()
+
+            ChatScreen(
+                state = state,
+                event = viewModel::onEvent,
+                onServiceClick = { serviceId ->
+                    navController.navigate(Route.ServiceDetail.create(serviceId))
+                },
+                onBackClick = {
+                    navController.popBackStack()
                 },
             )
         }

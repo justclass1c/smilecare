@@ -219,4 +219,8 @@ sealed interface Route {
     data object ChangePassword : Route {
         override val path: String = "change-password"
     }
+
+    data object Chat : Route {
+        override val path: String = "chat"
+    }
 }

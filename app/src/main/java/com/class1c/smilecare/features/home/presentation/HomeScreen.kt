@@ -14,11 +14,13 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.CalendarMonth
+import androidx.compose.material.icons.filled.Chat
 import androidx.compose.material.icons.filled.MedicalServices
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Spa
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -51,12 +53,22 @@ fun HomeScreen(
     onAppointmentsClick: () -> Unit = {},
     onPrimaryQuickActionClick: () -> Unit = {},
     onSecondaryQuickActionClick: () -> Unit = {},
+    onChatClick: () -> Unit = {},
     onNavigate: (Route) -> Unit = {},
 ) {
     SmileScreen(
         role = role,
         currentRoute = Route.Home,
         onNavigate = onNavigate,
+        floatingActionButton = {
+            if (role == UserRole.PATIENT) {
+                ExtendedFloatingActionButton(
+                    onClick = onChatClick,
+                    icon = { Icon(Icons.Filled.Chat, contentDescription = null) },
+                    text = { Text("Ask assistant") },
+                )
+            }
+        },
     ) {
         HomeGreeting(
             username = state.user?.name ?: "Guest", // TODO: truncate

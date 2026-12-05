@@ -1,5 +1,6 @@
 package com.class1c.smilecare.di
 
+import com.class1c.smilecare.data.repository.ChatRepositoryImpl
 import com.class1c.smilecare.data.repository.DentistRepositoryImpl
 import com.class1c.smilecare.data.repository.AppointmentRepositoryImpl
 import com.class1c.smilecare.data.repository.EquipmentRepositoryImpl
@@ -8,6 +9,7 @@ import com.class1c.smilecare.data.repository.PaymentRepositoryImpl
 import com.class1c.smilecare.data.repository.ServiceRepositoryImpl
 import com.class1c.smilecare.data.repository.UserRepositoryImpl
 import com.class1c.smilecare.domain.repository.AppointmentRepository
+import com.class1c.smilecare.domain.repository.ChatRepository
 import com.class1c.smilecare.domain.repository.DentistRepository
 import com.class1c.smilecare.domain.repository.EquipmentRepository
 import com.class1c.smilecare.domain.repository.ItemRepository
@@ -31,6 +33,12 @@ import javax.inject.Singleton
 @Module
 @InstallIn(SingletonComponent::class)
 abstract class RepositoryModule {
+
+    @Binds
+    @Singleton
+    abstract fun bindChatRepository(
+        implementation: ChatRepositoryImpl,
+    ): ChatRepository
 
     @Binds
     @Singleton
