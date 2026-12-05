@@ -1,10 +1,12 @@
 package com.class1c.smilecare.features.payments.presentation
 
+import com.class1c.smilecare.domain.model.LoyaltyWin
 import com.class1c.smilecare.domain.model.Payment
 import com.class1c.smilecare.domain.model.PaymentStatus
 
 data class PaymentsUIState(
     val payments: List<Payment> = emptyList(), // newest first
+    val prizes: List<LoyaltyWin> = emptyList(), // patient: unused lucky draw prizes, for the congrats card
     val selectedTab: Int = 0, // 0 = all, 1 = pending, 2 = paid
     val collectedThisMonth: Double = 0.0, // nurse: paid in the current month
     val paidThisMonthCount: Int = 0,

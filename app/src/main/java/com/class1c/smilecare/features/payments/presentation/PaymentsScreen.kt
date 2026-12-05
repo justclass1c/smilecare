@@ -1,15 +1,26 @@
 package com.class1c.smilecare.features.payments.presentation
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ReceiptLong
+import androidx.compose.material.icons.filled.CardGiftcard
+import androidx.compose.material.icons.filled.ConfirmationNumber
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import com.class1c.smilecare.domain.model.LoyaltyWin
+import com.class1c.smilecare.domain.model.LuckyDrawRules
 import com.class1c.smilecare.domain.model.Payment
 import com.class1c.smilecare.domain.model.PaymentStatus
 import com.class1c.smilecare.domain.model.user.UserRole
@@ -44,6 +55,7 @@ fun PaymentsScreen(
     state: PaymentsUIState,
     onEvent: (PaymentsEvent) -> Unit,
     onInvoiceClick: (String) -> Unit = {},
+    onMyTicketsClick: () -> Unit = {},
     onNavigate: (Route) -> Unit = {},
 ) {
     val nurses = role == UserRole.NURSE
@@ -81,6 +93,16 @@ fun PaymentsScreen(
                 },
                 actionLabel = if (state.oldestPendingId != null) "Pay now" else null,
                 onActionClick = { state.oldestPendingId?.let(onInvoiceClick) },
+            )
+
+            // lucky draw: show unused prizes, and a link to the patient's tickets
+            if (state.prizes.isNotEmpty()) {
+                PrizeCongratsCard(prizes = state.prizes)
+            }
+            TextAction(
+                text = "My lucky draw tickets",
+                onClick = onMyTicketsClick,
+                icon = Icons.Filled.ConfirmationNumber,
             )
         }
 
@@ -134,6 +156,50 @@ fun PaymentsScreen(
                 "Card details are never stored. Paid invoices stay in your history for 60 days."
             },
         )
+    }
+}
+
+@Composable
+private fun PrizeCongratsCard(prizes: List<LoyaltyWin>) {
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(16.dp),
+        color = MaterialTheme.colorScheme.tertiaryContainer,
+    ) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Icon(
+                    imageVector = Icons.Filled.CardGiftcard,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onTertiaryContainer,
+                )
+                Text(
+                    text = "Congratulations, you won the lucky draw!",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.onTertiaryContainer,
+                )
+            }
+            prizes.forEach { prize ->
+                Text(
+                    text = "• ${prize.description} (${LuckyDrawRules.valueLabel(prize)}), " +
+                        "valid until ${formatDay(prize.expiryDate)}",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onTertiaryContainer,
+                )
+            }
+            Text(
+                text = "Reception can apply one prize to your next invoice.",
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onTertiaryContainer,
+            )
+        }
     }
 }
 
