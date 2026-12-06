@@ -53,6 +53,41 @@ class EquipmentRepositoryImpl @Inject constructor(
         }
     }
 
+<<<<<<< Updated upstream
+=======
+    override suspend fun updateEquipmentMaintenanceDate(
+        equipmentName: String,
+        maintenanceDate: String,
+    ) {
+        supabase.from(TABLE).update(
+            {
+                set("MaintenanceDate", maintenanceDate)
+            }
+        ) {
+            filter {
+                eq("EquipmentName", equipmentName)
+            }
+        }
+    }
+
+    override suspend fun startEquipmentMaintenance(equipmentName: String) {
+        updateEquipmentStatus(equipmentName, STATUS_UNDER_REPAIR)
+    }
+
+    override suspend fun completeEquipmentMaintenance(equipmentName: String) {
+        updateEquipmentMaintenanceDate(equipmentName, defaultMaintenanceDate().toString())
+        updateEquipmentStatus(equipmentName, STATUS_OPERATIONAL)
+    }
+
+    override suspend fun deleteEquipment(equipmentName: String) {
+        supabase.from(TABLE).delete {
+            filter {
+                eq("EquipmentName", equipmentName)
+            }
+        }
+    }
+
+>>>>>>> Stashed changes
     private companion object {
         const val TABLE = "Equipment"
     }

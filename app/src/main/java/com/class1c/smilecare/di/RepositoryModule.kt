@@ -3,12 +3,14 @@ package com.class1c.smilecare.di
 import com.class1c.smilecare.data.repository.DentistRepositoryImpl
 import com.class1c.smilecare.data.repository.InMemoryAppointmentRepository
 import com.class1c.smilecare.data.repository.EquipmentRepositoryImpl
+import com.class1c.smilecare.data.repository.InventoryAdvisorRepositoryImpl
 import com.class1c.smilecare.data.repository.InventoryRepositoryImpl
 import com.class1c.smilecare.data.repository.ServiceRepositoryImpl
 import com.class1c.smilecare.data.repository.UserRepositoryImpl
 import com.class1c.smilecare.domain.repository.AppointmentRepository
 import com.class1c.smilecare.domain.repository.DentistRepository
 import com.class1c.smilecare.domain.repository.EquipmentRepository
+import com.class1c.smilecare.domain.repository.InventoryAdvisorRepository
 import com.class1c.smilecare.domain.repository.ItemRepository
 import com.class1c.smilecare.domain.repository.ServiceRepository
 import com.class1c.smilecare.domain.repository.UserRepository
@@ -59,4 +61,25 @@ abstract class RepositoryModule {
     abstract fun bindItemRepository(
         implementation: InventoryRepositoryImpl
     ): ItemRepository
+<<<<<<< Updated upstream
+=======
+
+    @Binds
+    @Singleton
+    abstract fun bindInventoryAdvisorRepository(
+        implementation: InventoryAdvisorRepositoryImpl
+    ): InventoryAdvisorRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindPaymentRepository(
+        implementation: PaymentRepositoryImpl
+    ): PaymentRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindLuckyDrawRepository(
+        implementation: LuckyDrawRepositoryImpl
+    ): LuckyDrawRepository
+>>>>>>> Stashed changes
 }

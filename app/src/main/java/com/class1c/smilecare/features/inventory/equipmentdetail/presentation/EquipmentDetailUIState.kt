@@ -8,6 +8,11 @@ data class EquipmentDetailUIState(
     val status: String = STATUS_OPERATIONAL,
     val isLoading: Boolean = false,
     val isSaving: Boolean = false,
+<<<<<<< Updated upstream
     val isSaved: Boolean = false,
+=======
+    val showDeleteDialog: Boolean = false,
+    val isDeleted: Boolean = false,
+>>>>>>> Stashed changes
     val errorMessage: String? = null,
 )

@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -19,6 +20,7 @@ import com.class1c.smilecare.ui.components.DetailRow
 import com.class1c.smilecare.ui.components.NoticeCard
 import com.class1c.smilecare.ui.components.PrimaryButton
 import com.class1c.smilecare.ui.components.SectionTitle
+import com.class1c.smilecare.ui.components.SmileAlertDialog
 import com.class1c.smilecare.ui.components.SmileCard
 import com.class1c.smilecare.ui.components.SmileScreen
 import com.class1c.smilecare.ui.components.StatusTone
@@ -42,6 +44,9 @@ fun EquipmentDetailScreen(
     }
     LaunchedEffect(state.isSaved) {
         if (state.isSaved) onFinished()
+    }
+    LaunchedEffect(state.isDeleted) {
+        if (state.isDeleted) onFinished()
     }
 
     SmileScreen(
@@ -116,6 +121,88 @@ fun EquipmentDetailScreen(
                     leadingIcon = Icons.Filled.Check,
                 )
             }
+
+            OutlineButton(
+                text = "Delete asset",
+                onClick = { onEvent(EquipmentDetailEvent.RequestDelete) },
+                leadingIcon = Icons.Filled.Delete,
+            )
         }
     }
+<<<<<<< Updated upstream
+=======
+
+    if (state.showDeleteDialog) {
+        SmileAlertDialog(
+            title = "Delete this asset?",
+            message = "\"${state.equipmentName}\" will be removed from the equipment " +
+                "register. This cannot be undone.",
+            confirmLabel = "Delete",
+            onConfirmClick = { onEvent(EquipmentDetailEvent.ConfirmDelete) },
+            dismissLabel = "Cancel",
+            onDismissClick = { onEvent(EquipmentDetailEvent.DismissDelete) },
+            tone = StatusTone.DANGER,
+        )
+    }
+
+    if (showDatePicker) {
+        MaintenanceDateDialog(
+            initialDate = state.maintenanceDate,
+            onDismiss = { showDatePicker = false },
+            onConfirm = { date ->
+                showDatePicker = false
+                onEvent(EquipmentDetailEvent.UpdateMaintenanceDate(date))
+            },
+        )
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun MaintenanceDateDialog(
+    initialDate: String,
+    onDismiss: () -> Unit,
+    onConfirm: (String) -> Unit,
+) {
+    val initialMillis = remember(initialDate) {
+        parseMaintenanceDate(initialDate)
+            ?.atStartOfDay(ZoneOffset.UTC)
+            ?.toInstant()
+            ?.toEpochMilli()
+    }
+    val pickerState = rememberDatePickerState(initialSelectedDateMillis = initialMillis)
+
+    DatePickerDialog(
+        onDismissRequest = onDismiss,
+        confirmButton = {
+            TextButton(
+                onClick = {
+                    val millis = pickerState.selectedDateMillis
+                    val date = millis?.let {
+                        Instant.ofEpochMilli(it)
+                            .atZone(ZoneOffset.UTC)
+                            .toLocalDate()
+                    }
+                    if (date != null) onConfirm(date.toString())
+                },
+            ) {
+                Text("Save")
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text("Cancel")
+            }
+        },
+    ) {
+        DatePicker(state = pickerState)
+    }
+}
+
+private fun equipmentStatusTone(status: String): StatusTone = when (status) {
+    STATUS_OVERDUE -> StatusTone.DANGER
+    STATUS_DUE_SOON -> StatusTone.WARNING
+    STATUS_UNDER_REPAIR -> StatusTone.INFO
+    else -> StatusTone.SUCCESS
+>>>>>>> Stashed changes
 }

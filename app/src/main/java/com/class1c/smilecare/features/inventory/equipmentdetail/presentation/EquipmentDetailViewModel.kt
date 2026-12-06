@@ -64,7 +64,21 @@ class EquipmentDetailViewModel @Inject constructor(
             it.copy(status = event.status, errorMessage = null)
         }
 
+<<<<<<< Updated upstream
         EquipmentDetailEvent.SaveStatus -> saveStatus()
+=======
+        EquipmentDetailEvent.StartMaintenance -> startMaintenance()
+        EquipmentDetailEvent.CompleteMaintenance -> completeMaintenance()
+        EquipmentDetailEvent.RequestDelete -> _uiState.update {
+            it.copy(showDeleteDialog = true)
+        }
+
+        EquipmentDetailEvent.DismissDelete -> _uiState.update {
+            it.copy(showDeleteDialog = false)
+        }
+
+        EquipmentDetailEvent.ConfirmDelete -> deleteEquipment()
+>>>>>>> Stashed changes
         EquipmentDetailEvent.Reload -> load(_uiState.value.equipmentName)
     }
 
@@ -84,6 +98,27 @@ class EquipmentDetailViewModel @Inject constructor(
                     it.copy(
                         isSaving = false,
                         errorMessage = error.message ?: "Could not update the status.",
+                    )
+                }
+            }
+        }
+    }
+
+    private fun deleteEquipment() {
+        val state = _uiState.value
+        viewModelScope.launch {
+            _uiState.update {
+                it.copy(isSaving = true, showDeleteDialog = false, errorMessage = null)
+            }
+            runCatching {
+                equipmentRepository.deleteEquipment(state.equipmentName)
+            }.onSuccess {
+                _uiState.update { it.copy(isSaving = false, isDeleted = true) }
+            }.onFailure { error ->
+                _uiState.update {
+                    it.copy(
+                        isSaving = false,
+                        errorMessage = error.message ?: "Could not delete this asset.",
                     )
                 }
             }
