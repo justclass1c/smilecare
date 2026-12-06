@@ -70,6 +70,10 @@ fun StaffAccountFormScreen(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
 
+        state.error?.let { error ->
+            NoticeCard(text = error, tone = StatusTone.DANGER)
+        }
+
         if (showError) {
             NoticeCard(
                 text = "Please check the highlighted fields below.",
@@ -256,17 +260,19 @@ fun StaffAccountFormScreen(
             }
         }
 
-        state.successMessage?.let { message ->
-            AlertDialog( // TODO: Design to match
-                onDismissRequest = { onEvent(StaffAccountFormEvent.DismissSuccess) },
-                title = { Text(state.successTitle) },
-                text = { Text(message) },
-                confirmButton = {
-                    TextButton(onClick = { onEvent(StaffAccountFormEvent.DismissSuccess) }) {
-                        Text("Dismiss")
+        if (!isEditing) {
+            state.successMessage?.let { message ->
+                AlertDialog( // TODO: Design to match
+                    onDismissRequest = { onEvent(StaffAccountFormEvent.DismissSuccess) },
+                    title = { Text(state.successTitle) },
+                    text = { Text(message) },
+                    confirmButton = {
+                        TextButton(onClick = { onEvent(StaffAccountFormEvent.DismissSuccess) }) {
+                            Text("Dismiss")
+                        }
                     }
-                }
-            )
+                )
+            }
         }
     }
 }
