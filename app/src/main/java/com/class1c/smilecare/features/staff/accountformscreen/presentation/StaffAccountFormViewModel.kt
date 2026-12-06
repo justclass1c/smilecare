@@ -10,6 +10,7 @@ import com.class1c.smilecare.domain.model.user.Patient
 import com.class1c.smilecare.domain.model.user.UserRole
 import com.class1c.smilecare.di.UserSession
 import com.class1c.smilecare.domain.repository.UserRepository
+import com.class1c.smilecare.domain.repository.StaffSecurityRepository
 import com.class1c.smilecare.util.validateConfirmPassword
 import com.class1c.smilecare.util.validateDateOfBirth
 import com.class1c.smilecare.util.validateEmail
@@ -36,6 +37,7 @@ import kotlin.String
 @HiltViewModel
 class StaffAccountFormViewModel @Inject constructor(
     private val userRepository: UserRepository,
+    private val staffSecurityRepository: StaffSecurityRepository,
     private val userSession: UserSession,
     savedStateHandle: SavedStateHandle
 ): ViewModel() {
@@ -296,26 +298,34 @@ class StaffAccountFormViewModel @Inject constructor(
                             .onSuccess { match ->
                                 if (match?.id != nurse.id) {
                                     _uiState.update { it.copy(isLoading = false, invalidPassword = "Your password is incorrect.") }
-                                } else if (state.encryptionKey != state.password) {
-                                    _uiState.update { it.copy(isLoading = false, invalidEncryptionKey = "Encryption key does not match.") }
                                 } else {
-                                    runCatching { userRepository.updateUser(updated) }
-                                        .onSuccess {
-                                            _uiState.update {
-                                                it.copy(
-                                                    isLoading = false,
-                                                    isRegistered = true,
-                                                    successTitle = "Update Successful!",
-                                                    successMessage = "Account updated successfully.",
-                                                    password = "",
-                                                    confirmPassword = "",
-                                                    encryptionKey = ""
-                                                )
+                                    runCatching { staffSecurityRepository.verifyEncryptionKey(state.encryptionKey) }
+                                        .onSuccess { valid ->
+                                            if (!valid) {
+                                                _uiState.update { it.copy(isLoading = false, invalidEncryptionKey = "Invalid encryption key.") }
+                                            } else {
+                                                runCatching { userRepository.updateUser(updated) }
+                                                    .onSuccess {
+                                                        _uiState.update {
+                                                            it.copy(
+                                                                isLoading = false,
+                                                                isRegistered = true,
+                                                                password = "",
+                                                                confirmPassword = "",
+                                                                encryptionKey = ""
+                                                            )
+                                                        }
+                                                    }
+                                                    .onFailure {
+                                                        _uiState.update {
+                                                            it.copy(isLoading = false, error = "Failed to save changes. Check your connection and try again.")
+                                                        }
+                                                    }
                                             }
                                         }
                                         .onFailure {
                                             _uiState.update {
-                                                it.copy(isLoading = false, error = "Failed to save changes. Check your connection and try again.")
+                                                it.copy(isLoading = false, error = "Could not verify encryption key. Check your connection and try again.")
                                             }
                                         }
                                 }
