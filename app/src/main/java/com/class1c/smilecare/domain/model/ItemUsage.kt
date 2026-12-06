@@ -9,4 +9,6 @@ package com.class1c.smilecare.domain.model
 data class ItemUsage(
     val appointmentID: String, // a primary and foreign key
     val itemID: String, // a primary and foreign key
+    val quantity: Int = 1, // how many were used in this visit
+    val itemName: String = "", // copied when saved, so it still shows if the item is deleted later
 )

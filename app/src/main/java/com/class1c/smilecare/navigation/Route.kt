@@ -205,6 +205,10 @@ sealed interface Route {
         override val path: String = "lucky-draw"
     }
 
+    data object MyLuckyTickets : Route {
+        override val path: String = "my-lucky-tickets"
+    }
+
     data object Profile : Route {
         override val path: String = "profile"
     }

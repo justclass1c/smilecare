@@ -4,11 +4,14 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.class1c.smilecare.di.UserSession
 import com.class1c.smilecare.domain.model.PaymentStatus
+import com.class1c.smilecare.domain.model.WinStatus
 import com.class1c.smilecare.domain.model.user.Dentist
 import com.class1c.smilecare.domain.model.user.Nurse
 import com.class1c.smilecare.domain.model.user.Patient
+import com.class1c.smilecare.domain.repository.LuckyDrawRepository
 import com.class1c.smilecare.domain.repository.PaymentRepository
 import com.class1c.smilecare.features.payments.components.clinicThisMonth
+import com.class1c.smilecare.features.payments.components.clinicToday
 import com.class1c.smilecare.features.payments.components.paidMonth
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -21,6 +24,7 @@ import javax.inject.Inject
 @HiltViewModel
 class PaymentsViewModel @Inject constructor(
     private val paymentRepository: PaymentRepository,
+    private val luckyDrawRepository: LuckyDrawRepository,
     private val userSession: UserSession,
 ) : ViewModel() {
 
@@ -67,6 +71,15 @@ class PaymentsViewModel @Inject constructor(
                 _uiState.update {
                     it.copy(isLoading = false, errorMessage = error.message ?: "Could not load payments.")
                 }
+            }
+
+            // patient's unused prizes. loaded on their own so payments still show if this fails
+            if (user is Patient) {
+                val today = clinicToday()
+                val prizes = runCatching { luckyDrawRepository.listWinsForPatient(user.id) }
+                    .getOrDefault(emptyList())
+                    .filter { it.status(today) == WinStatus.UNUSED }
+                _uiState.update { it.copy(prizes = prizes) }
             }
         }
     }

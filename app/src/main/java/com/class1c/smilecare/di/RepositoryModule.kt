@@ -5,6 +5,7 @@ import com.class1c.smilecare.data.repository.DentistRepositoryImpl
 import com.class1c.smilecare.data.repository.AppointmentRepositoryImpl
 import com.class1c.smilecare.data.repository.EquipmentRepositoryImpl
 import com.class1c.smilecare.data.repository.InventoryRepositoryImpl
+import com.class1c.smilecare.data.repository.LuckyDrawRepositoryImpl
 import com.class1c.smilecare.data.repository.PaymentRepositoryImpl
 import com.class1c.smilecare.data.repository.ServiceRepositoryImpl
 import com.class1c.smilecare.data.repository.StaffSecurityRepositoryImpl
@@ -14,6 +15,7 @@ import com.class1c.smilecare.domain.repository.ChatRepository
 import com.class1c.smilecare.domain.repository.DentistRepository
 import com.class1c.smilecare.domain.repository.EquipmentRepository
 import com.class1c.smilecare.domain.repository.ItemRepository
+import com.class1c.smilecare.domain.repository.LuckyDrawRepository
 import com.class1c.smilecare.domain.repository.PaymentRepository
 import com.class1c.smilecare.domain.repository.ServiceRepository
 import com.class1c.smilecare.domain.repository.StaffSecurityRepository
@@ -83,4 +85,10 @@ abstract class RepositoryModule {
     abstract fun bindPaymentRepository(
         implementation: PaymentRepositoryImpl
     ): PaymentRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindLuckyDrawRepository(
+        implementation: LuckyDrawRepositoryImpl
+    ): LuckyDrawRepository
 }

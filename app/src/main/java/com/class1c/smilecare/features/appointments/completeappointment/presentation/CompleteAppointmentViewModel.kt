@@ -5,7 +5,9 @@ import androidx.lifecycle.viewModelScope
 import com.class1c.smilecare.domain.model.Appointment
 import com.class1c.smilecare.domain.model.AppointmentStatus
 import com.class1c.smilecare.domain.model.ClinicSchedule
+import com.class1c.smilecare.domain.model.ItemUsageRules
 import com.class1c.smilecare.domain.repository.AppointmentRepository
+import com.class1c.smilecare.domain.repository.ItemRepository
 import com.class1c.smilecare.domain.repository.ServiceRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -20,6 +22,7 @@ import javax.inject.Inject
 class CompleteAppointmentViewModel @Inject constructor(
     private val appointmentRepository: AppointmentRepository,
     private val serviceRepository: ServiceRepository,
+    private val itemRepository: ItemRepository,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(CompleteAppointmentUIState())
@@ -42,6 +45,30 @@ class CompleteAppointmentViewModel @Inject constructor(
             it.copy(clinicalNotes = event.notes, invalidNotes = null)
         }
 
+        is CompleteAppointmentEvent.SelectItem -> _uiState.update {
+            it.copy(selectedItemId = event.itemId, invalidItem = null)
+        }
+
+        // numbers only
+        is CompleteAppointmentEvent.UpdateQuantity -> _uiState.update {
+            it.copy(quantityText = event.quantity.filter { c -> c.isDigit() }.take(6), invalidItem = null)
+        }
+
+        CompleteAppointmentEvent.AddItem -> _uiState.update {
+            val item = it.inventory.firstOrNull { inv -> inv.itemID == it.selectedItemId }
+            val result = ItemUsageRules.add(it.itemsUsed, item, it.quantityText, it.appointment?.appointmentID ?: "")
+            if (result.error != null) {
+                it.copy(invalidItem = result.error)
+            } else {
+                // clear the 2 fields for the next item
+                it.copy(itemsUsed = result.items, selectedItemId = "", quantityText = "", invalidItem = null, invalidItems = null)
+            }
+        }
+
+        is CompleteAppointmentEvent.RemoveItem -> _uiState.update {
+            it.copy(itemsUsed = it.itemsUsed.filterNot { used -> used.itemID == event.itemId })
+        }
+
         CompleteAppointmentEvent.ConfirmComplete -> complete()
     }
 
@@ -54,8 +81,10 @@ class CompleteAppointmentViewModel @Inject constructor(
             runCatching {
                 val appointment = appointmentRepository.getAppointmentById(appointmentId)
                 val services = serviceRepository.listServices().filter { it.isActive }
-                appointment to services
-            }.onSuccess { (appointment, services) ->
+                // read only: Tan's inventory, for the item picker
+                val inventory = itemRepository.listItems().sortedBy { it.itemName.lowercase() }
+                Triple(appointment, services, inventory)
+            }.onSuccess { (appointment, services, inventory) ->
                 if (appointment == null) {
                     _uiState.update { it.copy(isLoading = false, errorMessage = "This appointment no longer exists.") }
                     return@onSuccess
@@ -65,6 +94,7 @@ class CompleteAppointmentViewModel @Inject constructor(
                         isLoading = false,
                         appointment = appointment,
                         services = services,
+                        inventory = inventory,
                         // tick the service that was booked, the dentist can change it
                         selectedServiceIds = appointment.services.map { service -> service.serviceID }.toSet(),
                         errorMessage = when {
@@ -94,13 +124,16 @@ class CompleteAppointmentViewModel @Inject constructor(
         }
 
         val servicesError = if (state.selectedServiceIds.isEmpty()) "Select at least one service." else null
+        val itemsError = if (state.itemsUsed.isEmpty()) "Add at least one item used." else null
         val notesError = if (state.clinicalNotes.trim().length > 500) {
             "Clinical notes cannot be longer than 500 characters."
         } else {
             null
         }
-        if (servicesError != null || notesError != null) {
-            _uiState.update { it.copy(invalidServices = servicesError, invalidNotes = notesError) }
+        if (servicesError != null || itemsError != null || notesError != null) {
+            _uiState.update {
+                it.copy(invalidServices = servicesError, invalidItems = itemsError, invalidNotes = notesError)
+            }
             return
         }
 
@@ -111,7 +144,9 @@ class CompleteAppointmentViewModel @Inject constructor(
                     appointmentId = appointment.appointmentID,
                     serviceIds = state.selectedServiceIds.toList(),
                     clinicalNotes = state.clinicalNotes.trim(),
-                    // the end time (when the dentist pressed complete) is set by the database
+                    // the db saves these and deducts them from the inventory. the end time
+                    // (when the dentist pressed complete) is set by the database too
+                    items = state.itemsUsed,
                 )
             }.onSuccess {
                 _uiState.update { it.copy(isSaving = false, isComplete = true) }

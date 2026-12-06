@@ -49,7 +49,10 @@ import com.class1c.smilecare.features.inventory.presentation.EquipmentScreen
 import com.class1c.smilecare.features.inventory.presentation.EquipmentViewModel
 import com.class1c.smilecare.features.inventory.presentation.InventoryScreen
 import com.class1c.smilecare.features.inventory.presentation.InventoryViewModel
+import com.class1c.smilecare.features.lucky.mytickets.presentation.MyTicketsScreen
+import com.class1c.smilecare.features.lucky.mytickets.presentation.MyTicketsViewModel
 import com.class1c.smilecare.features.lucky.presentation.LuckyDrawScreen
+import com.class1c.smilecare.features.lucky.presentation.LuckyDrawViewModel
 import com.class1c.smilecare.features.manage.presentation.ManageClinicScreen
 import com.class1c.smilecare.features.manage.presentation.ManageClinicViewModel
 import com.class1c.smilecare.features.payments.invoicedetail.presentation.InvoiceDetailScreen
@@ -470,7 +473,27 @@ fun SmileCareNavHost(
                 onInvoiceClick = { paymentId ->
                     navController.navigate(Route.InvoiceDetail.create(paymentId))
                 },
+                onMyTicketsClick = {
+                    navController.navigate(Route.MyLuckyTickets.path)
+                },
                 onNavigate = navigateToTab,
+            )
+        }
+
+        composable(Route.MyLuckyTickets.path) {
+            val viewModel: MyTicketsViewModel = hiltViewModel()
+            val state by viewModel.uiState.collectAsStateWithLifecycle()
+
+            LaunchedEffect(Unit) {
+                viewModel.refresh()
+            }
+
+            MyTicketsScreen(
+                state = state,
+                onEvent = viewModel::onEvent,
+                onBackClick = {
+                    navController.popBackStack()
+                },
             )
         }
 
@@ -838,8 +861,17 @@ fun SmileCareNavHost(
         }
 
         composable(Route.LuckyDraw.path) {
+            val viewModel: LuckyDrawViewModel = hiltViewModel()
+            val state by viewModel.uiState.collectAsStateWithLifecycle()
+
+            LaunchedEffect(Unit) {
+                viewModel.refresh()
+            }
+
             LuckyDrawScreen(
-                onManageClick = {
+                state = state,
+                onEvent = viewModel::onEvent,
+                onBackClick = {
                     navController.popBackStack()
                 },
                 onNavigate = navigateToTab,
