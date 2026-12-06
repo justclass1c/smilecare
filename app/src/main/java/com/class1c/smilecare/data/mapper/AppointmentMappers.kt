@@ -1,10 +1,12 @@
 package com.class1c.smilecare.data.mapper
 
 import com.class1c.smilecare.data.remote.row.AppointmentRow
+import com.class1c.smilecare.data.remote.row.ItemUsageRow
 import com.class1c.smilecare.data.remote.row.JoinedAppointmentRow
 import com.class1c.smilecare.data.remote.row.ServiceRow
 import com.class1c.smilecare.domain.model.Appointment
 import com.class1c.smilecare.domain.model.AppointmentStatus
+import com.class1c.smilecare.domain.model.ItemUsage
 import com.class1c.smilecare.domain.model.Service
 
 /**
@@ -46,6 +48,13 @@ fun ServiceRow.toDomain(): Service = Service(
     modifiedDate = modifiedDate,
     isActive = isActive,
     duration = duration,
+)
+
+fun ItemUsageRow.toDomain(): ItemUsage = ItemUsage(
+    appointmentID = appointmentId,
+    itemID = inventoryId ?: "",
+    quantity = quantity,
+    itemName = itemName,
 )
 
 // "scheduled" in supabase -> AppointmentStatus.SCHEDULED

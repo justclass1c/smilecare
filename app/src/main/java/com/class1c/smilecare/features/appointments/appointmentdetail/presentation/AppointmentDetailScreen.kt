@@ -224,6 +224,17 @@ fun AppointmentDetailScreen(
             }
         }
 
+        // items used in the visit (taken out of the inventory when it was completed)
+        if (state.itemsUsed.isNotEmpty() && role != UserRole.PATIENT) {
+            SectionTitle(title = "Items used")
+            SmileCard {
+                state.itemsUsed.forEachIndexed { index, used ->
+                    if (index > 0) SmileDivider()
+                    DetailRow(label = used.itemName, value = "× ${used.quantity}")
+                }
+            }
+        }
+
         when (appointment.status) {
             AppointmentStatus.CANCELLED -> NoticeCard(
                 text = "This appointment is Cancelled. The record and its history have been kept.",

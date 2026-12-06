@@ -59,6 +59,13 @@ class AppointmentDetailViewModel @Inject constructor(
                         val payment = runCatching { paymentRepository.getPaymentForAppointment(appointmentId) }
                             .getOrNull()
                         _uiState.update { it.copy(payment = payment) }
+
+                        // staff also see which items were used
+                        if (userSession.currentUser.value !is Patient) {
+                            val items = runCatching { appointmentRepository.listItemUsage(appointmentId) }
+                                .getOrDefault(emptyList())
+                            _uiState.update { it.copy(itemsUsed = items) }
+                        }
                     }
                 }
                 .onFailure { error ->

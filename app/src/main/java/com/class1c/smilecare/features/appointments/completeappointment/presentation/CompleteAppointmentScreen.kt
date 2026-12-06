@@ -11,11 +11,15 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.MedicalServices
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -25,17 +29,20 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.class1c.smilecare.domain.model.Appointment
 import com.class1c.smilecare.domain.model.AppointmentStatus
 import com.class1c.smilecare.domain.model.ClinicSchedule
 import com.class1c.smilecare.domain.model.Service
 import com.class1c.smilecare.features.appointments.components.LoadingRow
+import com.class1c.smilecare.features.appointments.components.SimpleDropdown
 import com.class1c.smilecare.features.appointments.components.formatDate
 import com.class1c.smilecare.features.appointments.components.formatPrice
 import com.class1c.smilecare.features.appointments.components.formatTime
 import com.class1c.smilecare.ui.components.Avatar
 import com.class1c.smilecare.ui.components.NoticeCard
+import com.class1c.smilecare.ui.components.OutlineButton
 import com.class1c.smilecare.ui.components.PrimaryButton
 import com.class1c.smilecare.ui.components.SectionTitle
 import com.class1c.smilecare.ui.components.SmileCard
@@ -48,7 +55,8 @@ import java.time.LocalDateTime
 
 /**
  * Completion form used by the dentist (and nurse). The services ticked here replace
- * the booked service and are what reception uses for the invoice.
+ * the booked service and are what reception uses for the invoice. The items used are
+ * saved and taken out of the inventory stock.
  */
 @Composable
 fun CompleteAppointmentScreen(
@@ -90,6 +98,14 @@ fun CompleteAppointmentScreen(
             SmileCard {
                 Text(
                     text = selectedServices.joinToString(" · ") { it.serviceName },
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            SectionTitle(title = "Items used")
+            SmileCard {
+                Text(
+                    text = state.itemsUsed.joinToString(" · ") { "${it.itemName} × ${it.quantity}" },
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -152,6 +168,8 @@ fun CompleteAppointmentScreen(
                 color = MaterialTheme.colorScheme.error,
             )
         }
+
+        ItemsUsedSection(state = state, onEvent = onEvent)
 
         SmileTextField(
             label = "Clinical notes",
@@ -223,6 +241,83 @@ private fun PatientHeader(appointment: Appointment, statusText: String, tone: St
             StatusPill(text = statusText, tone = tone)
         }
     }
+}
+
+// "Items used": pick an item + type how many, then Add. at least one is needed to complete
+@Composable
+private fun ItemsUsedSection(state: CompleteAppointmentUIState, onEvent: (CompleteAppointmentEvent) -> Unit) {
+    SectionTitle(title = "Items used *")
+    Text(
+        text = "Add every item used during this visit.",
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+
+    // the 2 input fields: SimpleDropdown and SmileTextField always fill their width, so each gets its own box
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Box(modifier = Modifier.weight(2f)) {
+            SimpleDropdown(
+                label = "Item",
+                placeholder = if (state.inventory.isEmpty()) "No items in inventory" else "Choose an item",
+                options = state.inventory.map { item -> item.itemID to "${item.itemName} (${item.quantity} in stock)" },
+                selectedId = state.selectedItemId,
+                onSelect = { onEvent(CompleteAppointmentEvent.SelectItem(it)) },
+            )
+        }
+        Box(modifier = Modifier.weight(1f)) {
+            SmileTextField(
+                label = "Qty",
+                value = state.quantityText,
+                onValueChange = { onEvent(CompleteAppointmentEvent.UpdateQuantity(it)) },
+                placeholder = "1",
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+            )
+        }
+    }
+    if (state.invalidItem != null) {
+        Text(
+            text = state.invalidItem,
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.error,
+        )
+    }
+    OutlineButton(
+        text = "Add item",
+        onClick = { onEvent(CompleteAppointmentEvent.AddItem) },
+        leadingIcon = Icons.Filled.Add,
+    )
+
+    if (state.itemsUsed.isNotEmpty()) {
+        SmileCard {
+            state.itemsUsed.forEach { used ->
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        text = "${used.itemName} × ${used.quantity}",
+                        style = MaterialTheme.typography.bodyMedium,
+                        fontWeight = FontWeight.Medium,
+                    )
+                    IconButton(onClick = { onEvent(CompleteAppointmentEvent.RemoveItem(used.itemID)) }) {
+                        Icon(Icons.Filled.Close, contentDescription = "Remove ${used.itemName}")
+                    }
+                }
+            }
+        }
+    }
+    if (state.invalidItems != null) {
+        Text(
+            text = state.invalidItems,
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.error,
+        )
+    }
+    NoticeCard(text = "The stock is deducted from the inventory when you mark the appointment as completed.")
 }
 
 @Composable

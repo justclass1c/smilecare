@@ -1,6 +1,7 @@
 package com.class1c.smilecare.domain.repository
 
 import com.class1c.smilecare.domain.model.Appointment
+import com.class1c.smilecare.domain.model.ItemUsage
 
 /**
  * The domain owns this contract. The data layer implements it, features depend on it.
@@ -25,11 +26,16 @@ interface AppointmentRepository {
 
     suspend fun cancelAppointment(appointmentId: String)
 
-    // one all-or-nothing step in the database (complete_appointment). the end time is
-    // set by the server, and it refuses if the appointment has not started yet
+    // one all-or-nothing step in the database (complete_appointment). saves the items used
+    // and deducts them from the inventory. the end time is set by the server, and it
+    // refuses if the appointment has not started yet or there isn't enough stock
     suspend fun completeAppointment(
         appointmentId: String,
         serviceIds: List<String>,
         clinicalNotes: String,
+        items: List<ItemUsage>,
     )
+
+    // the items used in a completed appointment (from the item_usage table)
+    suspend fun listItemUsage(appointmentId: String): List<ItemUsage>
 }
