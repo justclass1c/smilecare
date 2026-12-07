@@ -8,9 +8,11 @@ data class HomeUIState(
     val user: User? = null,
     val date: String = "",
 
-    // role-specific counters (filled by the ViewModel from repositories later)
+    // role-specific counters (filled by HomeViewModel.refresh() from the repositories)
     val todayAppointmentCount: Int = 0,
+    val todayAppointmentHint: String = "",   // e.g. "2 still to come"
     val secondaryMetric: String = "",   // "Patients treated" (dentist) or "Collected today" (nurse)
+    val secondaryMetricHint: String = "",    // e.g. "4 invoices paid today"
 
     val upcomingAppointment: AppointmentSummary? = null,
 
