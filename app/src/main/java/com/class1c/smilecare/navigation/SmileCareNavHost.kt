@@ -100,7 +100,7 @@ fun SmileCareNavHost(
 ) {
     val navigateToTab: (Route) -> Unit = { route ->
         navController.navigate(route.path) {
-            popUpTo(Route.Home.path) { saveState = true }
+            popUpTo(Route.StaffAccounts.path) { saveState = true }
             launchSingleTop = true
             restoreState = true
         }
