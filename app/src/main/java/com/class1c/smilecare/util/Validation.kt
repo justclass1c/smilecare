@@ -27,6 +27,7 @@ fun validateNric(value: String): String? = when {
 
 fun validateEmail(value: String): String? = when {
     value.isEmpty() -> "Email cannot be empty."
+    value.length > 70 -> "Email cannot be longer than 70 characters."
     Patterns.EMAIL_ADDRESS.matcher(value).matches() -> null
     else -> "Invalid Email."
 }
@@ -41,6 +42,7 @@ fun validatePhoneNo(value: String): String? = when {
 fun validatePassword(value: String): String? = when {
     value.isBlank() -> "Password must not be empty."
     value.length < 8 -> "Password must be at least 8 characters."
+    value.length > 50 -> "Password must not exceed 50 characters."
     !value.any { it.isDigit() } -> "Password must contain a number."
     !PASSWORD_REGEX.matches(value) -> "Password must contain a special character."
     else -> null
