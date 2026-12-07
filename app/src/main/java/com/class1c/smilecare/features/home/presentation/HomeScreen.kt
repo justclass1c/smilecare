@@ -39,6 +39,7 @@ import com.class1c.smilecare.ui.components.QuickActionCard
 import com.class1c.smilecare.ui.components.SectionTitle
 import com.class1c.smilecare.ui.components.SmileScreen
 import com.class1c.smilecare.ui.components.StatusTone
+import com.class1c.smilecare.ui.components.TextAction
 
 /**
  * Role-aware dashboard. One destination, three presentations:
@@ -54,6 +55,8 @@ fun HomeScreen(
     onPrimaryQuickActionClick: () -> Unit = {},
     onSecondaryQuickActionClick: () -> Unit = {},
     onChatClick: () -> Unit = {},
+    onAppointmentClick: (String) -> Unit = {},
+    onRetryClick: () -> Unit = {},
     onNavigate: (Route) -> Unit = {},
 ) {
     SmileScreen(
@@ -85,16 +88,18 @@ fun HomeScreen(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
+                // "-" until the numbers are loaded
+                val loaded = !state.isLoading || state.secondaryMetric.isNotBlank()
                 MetricCard(
                     label = "Today's appointments",
-                    value = "00",
-                    hint = "Error text",
+                    value = if (loaded) state.todayAppointmentCount.toString() else "-",
+                    hint = if (loaded) state.todayAppointmentHint else "Loading...",
                     modifier = Modifier.weight(1f),
                 )
                 MetricCard(
                     label = if (role == UserRole.DENTIST) "Patients treated" else "Collected today",
-                    value = if (role == UserRole.DENTIST) "00" else "RM 0.00",
-                    hint = "Error text",
+                    value = state.secondaryMetric.ifBlank { "-" },
+                    hint = if (loaded) state.secondaryMetricHint else "Loading...",
                     modifier = Modifier.weight(1f),
                 )
             }
@@ -105,8 +110,11 @@ fun HomeScreen(
             onActionClick = onAppointmentsClick,
         )
         UpcomingAppointmentCard(
+            state = state,
             role = role,
-            onClick = onAppointmentsClick,
+            onAppointmentClick = onAppointmentClick,
+            onBookClick = onBookClick,
+            onRetryClick = onRetryClick,
         )
         SectionTitle(
             title = if (role == UserRole.PATIENT) "How can we help?" else "Quick actions",
@@ -299,20 +307,49 @@ private fun CareBanner(
     }
 }
 
+// the next appointment from HomeViewModel, or a message when there isn't one
 @Composable
 private fun UpcomingAppointmentCard(
+    state: HomeUIState,
     role: UserRole,
-    onClick: () -> Unit,
+    onAppointmentClick: (String) -> Unit,
+    onBookClick: () -> Unit,
+    onRetryClick: () -> Unit,
 ) {
-    AppointmentSummaryCard(
-        appointmentId = "APT-0000",
-        status = "Scheduled",
-        statusTone = StatusTone.INFO,
-        title = if (role == UserRole.PATIENT) "Service name" else "Patient name",
-        subtitle = if (role == UserRole.PATIENT) null else "Service name",
-        dentistName = "Dentist name",
-        date = "DD/MM/YY",
-        time = "00:00 AM",
-        onClick = onClick,
-    )
+    val next = state.upcomingAppointment
+    when {
+        state.error != null -> {
+            NoticeCard(
+                text = state.error,
+                title = "Could not load your dashboard",
+                tone = StatusTone.DANGER,
+            )
+            TextAction(text = "Try again", onClick = onRetryClick)
+        }
+
+        next != null -> AppointmentSummaryCard(
+            appointmentId = next.id,
+            status = next.status,
+            statusTone = if (next.status == "In progress") StatusTone.WARNING else StatusTone.INFO,
+            title = next.title,
+            subtitle = next.subtitle,
+            dentistName = next.dentistName,
+            date = next.date,
+            time = next.time,
+            onClick = { onAppointmentClick(next.id) },
+        )
+
+        state.isLoading -> Text(
+            text = "Loading...",
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+
+        role == UserRole.PATIENT -> {
+            NoticeCard(text = "No upcoming appointments. Book a visit whenever you're ready.")
+            TextAction(text = "Book a visit", onClick = onBookClick)
+        }
+
+        else -> NoticeCard(text = "Nothing else scheduled today.")
+    }
 }

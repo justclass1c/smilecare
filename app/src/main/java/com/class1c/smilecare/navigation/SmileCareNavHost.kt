@@ -168,6 +168,11 @@ fun SmileCareNavHost(
             val viewModel: HomeViewModel = hiltViewModel()
             val state by viewModel.uiState.collectAsStateWithLifecycle()
 
+            // reload the counts every time Home is shown
+            LaunchedEffect(Unit) {
+                viewModel.refresh()
+            }
+
             HomeScreen(
                 state = state,
                 role = role,
@@ -195,6 +200,12 @@ fun SmileCareNavHost(
                 },
                 onChatClick = {
                     navController.navigate(Route.Chat.path)
+                },
+                onAppointmentClick = { appointmentId ->
+                    navController.navigate(Route.AppointmentDetail.create(appointmentId))
+                },
+                onRetryClick = {
+                    viewModel.refresh()
                 },
                 onNavigate = navigateToTab,
             )
