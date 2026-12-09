@@ -35,6 +35,7 @@ import com.class1c.smilecare.features.payments.components.paymentStatusLabel
 import com.class1c.smilecare.features.payments.components.paymentStatusTone
 import com.class1c.smilecare.ui.components.DetailRow
 import com.class1c.smilecare.ui.components.NoticeCard
+import com.class1c.smilecare.ui.components.OutlineButton
 import com.class1c.smilecare.ui.components.PrimaryButton
 import com.class1c.smilecare.ui.components.SectionTitle
 import com.class1c.smilecare.ui.components.SmileAlertDialog
@@ -58,6 +59,7 @@ fun InvoiceDetailScreen(
     onEvent: (InvoiceDetailEvent) -> Unit,
     onBackClick: () -> Unit = {},
     onPayByCardClick: () -> Unit = {},
+    onDoneClick: () -> Unit = {}, // back to the list this invoice was opened from
 ) {
     // runs again when coming back from Pay by card, so the status is fresh
     LaunchedEffect(Unit) {
@@ -131,10 +133,13 @@ fun InvoiceDetailScreen(
         }
 
         when {
-            payment.status == PaymentStatus.PAID -> NoticeCard(
-                text = "Paid in full. This receipt stays in your history for 60 days after payment.",
-                tone = StatusTone.SUCCESS,
-            )
+            payment.status == PaymentStatus.PAID -> {
+                NoticeCard(
+                    text = "Paid in full. This receipt stays in your history for 60 days after payment.",
+                    tone = StatusTone.SUCCESS,
+                )
+                PrimaryButton(text = "Done", onClick = onDoneClick)
+            }
 
             // a zero total (e.g. a free-service prize covered it) still needs to be closed by reception
             role == UserRole.PATIENT -> {
@@ -163,8 +168,11 @@ fun InvoiceDetailScreen(
                     leadingIcon = Icons.Filled.Payments,
                 )
                 NoticeCard(
-                    text = "Only confirm after the patient has paid at the counter. Card payments are made by the patient in the app.",
+                    text = "Only confirm after the patient has paid at the counter. " +
+                        "If the patient will pay by card in the app, just tap Done.",
                 )
+                // leaves the invoice unpaid for the patient to pay
+                OutlineButton(text = "Done", onClick = onDoneClick)
             }
         }
     }

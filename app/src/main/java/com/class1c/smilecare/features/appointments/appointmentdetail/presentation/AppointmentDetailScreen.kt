@@ -26,6 +26,7 @@ import com.class1c.smilecare.domain.model.AppointmentStatus
 import com.class1c.smilecare.domain.model.ClinicSchedule
 import com.class1c.smilecare.domain.model.user.UserRole
 import com.class1c.smilecare.features.appointments.components.LoadingRow
+import com.class1c.smilecare.features.appointments.components.OfflineBanner
 import com.class1c.smilecare.features.appointments.components.formatDate
 import com.class1c.smilecare.features.appointments.components.formatPrice
 import com.class1c.smilecare.features.appointments.components.formatTime
@@ -98,6 +99,11 @@ fun AppointmentDetailScreen(
 
         val isScheduled = appointment.status == AppointmentStatus.SCHEDULED
         val hasStarted = ClinicSchedule.hasStarted(appointment.date, appointment.startTime, LocalDateTime.now())
+        val isOnline = state.offlineSince == null
+
+        if (state.offlineSince != null) {
+            OfflineBanner(savedAt = state.offlineSince)
+        }
 
         SmileCard {
             Row(
@@ -283,8 +289,8 @@ fun AppointmentDetailScreen(
                         )
                     }
                 }
-                // changing or cancelling is only allowed before the appointment starts
-                if (role != UserRole.DENTIST && !hasStarted) {
+                // changing or cancelling is only allowed before the appointment starts (and needs internet)
+                if (role != UserRole.DENTIST && !hasStarted && isOnline) {
                     OutlineButton(
                         text = if (role == UserRole.NURSE) "Edit appointment" else "Reschedule",
                         onClick = onRescheduleClick,

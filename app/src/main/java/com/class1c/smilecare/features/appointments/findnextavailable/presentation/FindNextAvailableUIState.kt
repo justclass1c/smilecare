@@ -7,7 +7,7 @@ import com.class1c.smilecare.domain.model.user.Dentist
 data class FindNextAvailableUIState(
     val services: List<Service> = emptyList(),
     val dentists: List<Dentist> = emptyList(),
-    val selectedServiceId: String = "",
+    val selectedServiceIds: Set<String> = emptySet(), // one or more services
     val selectedDentistId: String = "", // empty = any available dentist
 
     val results: List<OpenSlot> = emptyList(), // first one is the earliest
@@ -22,3 +22,7 @@ data class FindNextAvailableUIState(
     // errors:
     val invalidService: String? = null,
 )
+
+// the ticked services, in catalogue order
+val FindNextAvailableUIState.selectedServices: List<Service>
+    get() = services.filter { it.serviceID in selectedServiceIds }

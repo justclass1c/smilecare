@@ -25,6 +25,7 @@ import com.class1c.smilecare.features.payments.components.formatMoney
 import com.class1c.smilecare.features.payments.components.itemNames
 import com.class1c.smilecare.ui.components.BalanceCard
 import com.class1c.smilecare.ui.components.NoticeCard
+import com.class1c.smilecare.ui.components.OutlineButton
 import com.class1c.smilecare.ui.components.PrimaryButton
 import com.class1c.smilecare.ui.components.SmileScreen
 import com.class1c.smilecare.ui.components.SmileTextField
@@ -41,7 +42,8 @@ fun PayInvoiceScreen(
     state: PayInvoiceUIState,
     onEvent: (PayInvoiceEvent) -> Unit,
     onBackClick: () -> Unit = {},
-    onDoneClick: () -> Unit = {},
+    onViewReceiptClick: () -> Unit = {},
+    onDoneClick: () -> Unit = {}, // straight back to Payments, skipping the receipt
 ) {
     // block screenshots and the recent-apps preview while card details are on screen
     SecureScreen()
@@ -81,7 +83,8 @@ fun PayInvoiceScreen(
                 tone = StatusTone.SUCCESS,
                 icon = Icons.Filled.Lock,
             )
-            PrimaryButton(text = "View receipt", onClick = onDoneClick)
+            PrimaryButton(text = "View receipt", onClick = onViewReceiptClick)
+            OutlineButton(text = "Done", onClick = onDoneClick)
             return@SmileScreen
         }
 

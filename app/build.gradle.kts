@@ -72,6 +72,7 @@ dependencies {
     implementation(libs.supabase.client)
     implementation(libs.supabase.postgrest)
     implementation(libs.supabase.functions)
+    implementation(libs.androidx.work.runtime.ktx) // appointment reminders
     ksp(libs.hilt.compiler)
     testImplementation(libs.junit)
     androidTestImplementation(platform(libs.androidx.compose.bom))

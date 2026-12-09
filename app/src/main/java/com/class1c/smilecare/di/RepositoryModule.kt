@@ -1,5 +1,6 @@
 package com.class1c.smilecare.di
 
+import com.class1c.smilecare.data.local.OfflineAppointmentStoreImpl
 import com.class1c.smilecare.data.repository.ChatRepositoryImpl
 import com.class1c.smilecare.data.repository.DentistRepositoryImpl
 import com.class1c.smilecare.data.repository.AppointmentRepositoryImpl
@@ -16,6 +17,7 @@ import com.class1c.smilecare.domain.repository.DentistRepository
 import com.class1c.smilecare.domain.repository.EquipmentRepository
 import com.class1c.smilecare.domain.repository.ItemRepository
 import com.class1c.smilecare.domain.repository.LuckyDrawRepository
+import com.class1c.smilecare.domain.repository.OfflineAppointmentStore
 import com.class1c.smilecare.domain.repository.PaymentRepository
 import com.class1c.smilecare.domain.repository.ServiceRepository
 import com.class1c.smilecare.domain.repository.StaffSecurityRepository
@@ -91,4 +93,10 @@ abstract class RepositoryModule {
     abstract fun bindLuckyDrawRepository(
         implementation: LuckyDrawRepositoryImpl
     ): LuckyDrawRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindOfflineAppointmentStore(
+        implementation: OfflineAppointmentStoreImpl
+    ): OfflineAppointmentStore
 }

@@ -6,6 +6,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -103,6 +104,19 @@ fun SmileCareNavHost(
             popUpTo(Route.StaffAccounts.path) { saveState = true }
             launchSingleTop = true
             restoreState = true
+        }
+    }
+
+    // "Done" on the last page of a flow: close it, and also skip the appointment / invoice
+    // pages under it, so the user lands back on the list (or Home) they started from.
+    // only works while that page is still on top, so a double tap can't go back too far
+    val flowPages = setOf(Route.AppointmentDetail.path, Route.InvoiceDetail.path)
+    val finishFlow: (NavBackStackEntry) -> Unit = { from ->
+        if (navController.currentBackStackEntry?.id == from.id) {
+            navController.popBackStack()
+            while (navController.currentDestination?.route in flowPages && navController.previousBackStackEntry != null) {
+                navController.popBackStack()
+            }
         }
     }
 
@@ -270,7 +284,7 @@ fun SmileCareNavHost(
         }
 
         // the step in the route is not used anymore, the ViewModel keeps the step
-        composable(Route.BookAppointment.path) {
+        composable(Route.BookAppointment.path) { backStackEntry ->
             val viewModel: BookAppointmentViewModel = hiltViewModel()
             val state by viewModel.uiState.collectAsStateWithLifecycle()
             BookAppointmentScreen(
@@ -289,6 +303,9 @@ fun SmileCareNavHost(
                         popUpTo(Route.BookAppointment.path) { inclusive = true }
                     }
                 },
+                onDoneClick = {
+                    finishFlow(backStackEntry)
+                },
             )
         }
 
@@ -303,6 +320,9 @@ fun SmileCareNavHost(
                 onEvent = viewModel::onEvent,
                 onBackClick = {
                     navController.popBackStack()
+                },
+                onDoneClick = {
+                    finishFlow(backStackEntry)
                 },
             )
         }
@@ -551,6 +571,9 @@ fun SmileCareNavHost(
                 onPayByCardClick = {
                     navController.navigate(Route.PayInvoice.create(paymentId))
                 },
+                onDoneClick = {
+                    finishFlow(backStackEntry)
+                },
             )
         }
 
@@ -567,8 +590,11 @@ fun SmileCareNavHost(
                     navController.popBackStack()
                 },
                 // back to the invoice, which reloads and now shows the receipt
-                onDoneClick = {
+                onViewReceiptClick = {
                     navController.popBackStack()
+                },
+                onDoneClick = {
+                    finishFlow(backStackEntry)
                 },
             )
         }

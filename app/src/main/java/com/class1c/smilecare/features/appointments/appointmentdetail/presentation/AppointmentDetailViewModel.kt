@@ -4,10 +4,13 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.class1c.smilecare.di.UserSession
 import com.class1c.smilecare.domain.model.AppointmentStatus
+import com.class1c.smilecare.domain.model.OfflineException
 import com.class1c.smilecare.domain.model.user.Patient
 import com.class1c.smilecare.domain.repository.AppointmentRepository
+import com.class1c.smilecare.domain.repository.OfflineAppointmentStore
 import com.class1c.smilecare.domain.repository.PaymentRepository
 import com.class1c.smilecare.domain.repository.UserRepository
+import com.class1c.smilecare.features.appointments.components.formatSavedTime
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -21,6 +24,7 @@ class AppointmentDetailViewModel @Inject constructor(
     private val appointmentRepository: AppointmentRepository,
     private val userRepository: UserRepository,
     private val paymentRepository: PaymentRepository,
+    private val offlineStore: OfflineAppointmentStore,
     private val userSession: UserSession,
 ) : ViewModel() {
 
@@ -45,7 +49,7 @@ class AppointmentDetailViewModel @Inject constructor(
                         }
                         return@onSuccess
                     }
-                    _uiState.update { it.copy(isLoading = false, appointment = appointment) }
+                    _uiState.update { it.copy(isLoading = false, appointment = appointment, offlineSince = null) }
 
                     // staff need to see the patient's allergies and medical notes before treatment
                     if (userSession.currentUser.value !is Patient) {
@@ -69,11 +73,30 @@ class AppointmentDetailViewModel @Inject constructor(
                     }
                 }
                 .onFailure { error ->
-                    _uiState.update {
-                        it.copy(
-                            isLoading = false,
-                            errorMessage = error.message ?: "Could not load this appointment.",
-                        )
+                    // no internet: a patient can still open it from the saved copy
+                    val user = userSession.currentUser.value
+                    val saved = if (user is Patient && error is OfflineException) {
+                        offlineStore.load(user.id)
+                    } else {
+                        null
+                    }
+                    val savedAppointment = saved?.appointments?.firstOrNull { it.appointmentID == appointmentId }
+                    if (saved != null && savedAppointment != null) {
+                        _uiState.update {
+                            it.copy(
+                                isLoading = false,
+                                appointment = savedAppointment,
+                                offlineSince = formatSavedTime(saved.savedAt),
+                                errorMessage = null,
+                            )
+                        }
+                    } else {
+                        _uiState.update {
+                            it.copy(
+                                isLoading = false,
+                                errorMessage = error.message ?: "Could not load this appointment.",
+                            )
+                        }
                     }
                 }
         }

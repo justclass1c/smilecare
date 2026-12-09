@@ -60,6 +60,22 @@ fun formatTime(time: String): String {
 
 fun formatPrice(price: Float): String = "RM %.2f".format(price)
 
+// when the offline copy was saved: 1765264500000 -> "9 Dec, 3:15 PM"
+fun formatSavedTime(epochMillis: Long): String =
+    java.time.Instant.ofEpochMilli(epochMillis)
+        .atZone(java.time.ZoneId.systemDefault())
+        .format(DateTimeFormatter.ofPattern("d MMM, h:mm a", Locale.ENGLISH))
+
+// shown at the top of a screen that is using the offline copy
+@Composable
+fun OfflineBanner(savedAt: String) {
+    NoticeCard(
+        text = "Showing your appointments saved on $savedAt. Booking, rescheduling and cancelling need internet.",
+        title = "You're offline",
+        tone = StatusTone.WARNING,
+    )
+}
+
 fun statusLabel(status: AppointmentStatus): String = when (status) {
     AppointmentStatus.SCHEDULED -> "Scheduled"
     AppointmentStatus.COMPLETED -> "Completed"

@@ -5,14 +5,18 @@ import androidx.lifecycle.viewModelScope
 import com.class1c.smilecare.di.UserSession
 import com.class1c.smilecare.domain.model.Appointment
 import com.class1c.smilecare.domain.model.HomeDashboard
+import com.class1c.smilecare.domain.model.OfflineException
 import com.class1c.smilecare.domain.model.user.Dentist
 import com.class1c.smilecare.domain.model.user.Nurse
 import com.class1c.smilecare.domain.model.user.Patient
 import com.class1c.smilecare.domain.repository.AppointmentRepository
+import com.class1c.smilecare.domain.repository.OfflineAppointmentStore
 import com.class1c.smilecare.domain.repository.PaymentRepository
 import com.class1c.smilecare.features.appointments.components.formatDate
+import com.class1c.smilecare.features.appointments.components.formatSavedTime
 import com.class1c.smilecare.features.appointments.components.formatTime
 import com.class1c.smilecare.features.appointments.components.serviceNames
+import com.class1c.smilecare.features.appointments.reminders.ReminderScheduler
 import com.class1c.smilecare.features.payments.components.CLINIC_ZONE
 import com.class1c.smilecare.features.payments.components.formatMoney
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -31,6 +35,8 @@ class HomeViewModel @Inject constructor(
     private val userSession: UserSession,
     private val appointmentRepository: AppointmentRepository,
     private val paymentRepository: PaymentRepository,
+    private val offlineStore: OfflineAppointmentStore,
+    private val reminderScheduler: ReminderScheduler,
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(HomeUIState())
     val uiState: StateFlow<HomeUIState> = _uiState.asStateFlow()
@@ -56,10 +62,24 @@ class HomeViewModel @Inject constructor(
 
             runCatching {
                 when (user) {
-                    // patient: only the next booking, no number cards
+                    // patient: only the next booking, no number cards.
+                    // with no internet it comes from the copy saved on the phone
                     is Patient -> {
-                        val mine = appointmentRepository.listAppointmentsForPatient(user.id)
-                        Dashboard(next = HomeDashboard.nextAppointment(mine, now, todayOnly = false))
+                        var savedAt: Long? = null
+                        val mine = try {
+                            appointmentRepository.listAppointmentsForPatient(user.id).also {
+                                runCatching { offlineStore.save(user.id, it) }
+                                runCatching { reminderScheduler.sync(it) } // book the reminders again
+                            }
+                        } catch (e: OfflineException) {
+                            val saved = offlineStore.load(user.id) ?: throw e
+                            savedAt = saved.savedAt
+                            saved.appointments
+                        }
+                        Dashboard(
+                            next = HomeDashboard.nextAppointment(mine, now, todayOnly = false),
+                            offlineSince = savedAt?.let { formatSavedTime(it) },
+                        )
                     }
 
                     // dentist: own visits today + how many are done
@@ -96,6 +116,7 @@ class HomeViewModel @Inject constructor(
                         secondaryMetric = dashboard.secondary,
                         secondaryMetricHint = dashboard.secondaryHint,
                         upcomingAppointment = dashboard.next?.let { appt -> toSummary(appt, user is Patient, now) },
+                        offlineSince = dashboard.offlineSince,
                     )
                 }
             }.onFailure { error ->
@@ -131,5 +152,6 @@ class HomeViewModel @Inject constructor(
         val secondary: String = "",
         val secondaryHint: String = "",
         val next: Appointment? = null,
+        val offlineSince: String? = null,
     )
 }

@@ -51,8 +51,14 @@ class BookAppointmentViewModel @Inject constructor(
             it.copy(selectedPatientId = event.patientId, invalidPatient = null, errorMessage = null)
         }
 
-        is BookAppointmentEvent.SelectService -> _uiState.update {
-            it.copy(selectedServiceId = event.serviceId, invalidService = null, errorMessage = null)
+        // several services can be ticked for one appointment
+        is BookAppointmentEvent.ToggleService -> _uiState.update {
+            val selected = if (event.serviceId in it.selectedServiceIds) {
+                it.selectedServiceIds - event.serviceId
+            } else {
+                it.selectedServiceIds + event.serviceId
+            }
+            it.copy(selectedServiceIds = selected, invalidService = null, errorMessage = null)
         }
 
         // changing the dentist changes which slots are free, so the time is cleared
@@ -137,7 +143,7 @@ class BookAppointmentViewModel @Inject constructor(
         when (state.step) {
             1 -> {
                 val patientError = if (state.isNurse) validatePatient(state.selectedPatientId) else null
-                val serviceError = validateService(state.selectedServiceId)
+                val serviceError = validateServices(state.selectedServiceIds)
                 val reasonError = validateReason(state.reason)
 
                 if (patientError != null || serviceError != null || reasonError != null) {
@@ -202,7 +208,7 @@ class BookAppointmentViewModel @Inject constructor(
                         reason = state.reason.trim(),
                         status = AppointmentStatus.SCHEDULED,
                     ),
-                    serviceId = state.selectedServiceId,
+                    serviceIds = state.selectedServiceIds.toList(),
                 )
             }.onSuccess { newId ->
                 if (newId == null) {
@@ -241,8 +247,8 @@ class BookAppointmentViewModel @Inject constructor(
         return null
     }
 
-    private fun validateService(serviceId: String): String? {
-        if (serviceId.isBlank()) return "Please choose a service."
+    private fun validateServices(serviceIds: Set<String>): String? {
+        if (serviceIds.isEmpty()) return "Please choose at least one service."
         return null
     }
 

@@ -317,6 +317,12 @@ private fun UpcomingAppointmentCard(
     onRetryClick: () -> Unit,
 ) {
     val next = state.upcomingAppointment
+    if (state.offlineSince != null) {
+        NoticeCard(
+            text = "You're offline. This is from your appointments saved on ${state.offlineSince}.",
+            tone = StatusTone.WARNING,
+        )
+    }
     when {
         state.error != null -> {
             NoticeCard(

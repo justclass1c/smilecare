@@ -72,7 +72,7 @@ class AppointmentRepositoryImpl @Inject constructor(
 
     // the database trigger checks the slot again, so a
     // modified app still cannot book a past slot, a Sunday or more than 14 days ahead
-    override suspend fun bookAppointment(appointment: Appointment, serviceId: String): String = withFriendlyErrors {
+    override suspend fun bookAppointment(appointment: Appointment, serviceIds: List<String>): String = withFriendlyErrors {
         val newId = generateAppointmentId()
 
         supabase.from(TABLE).insert(
@@ -86,9 +86,10 @@ class AppointmentRepositoryImpl @Inject constructor(
                 status = "scheduled",
             )
         )
-        // the service picked when booking. it gets replaced when the dentist completes the visit
+        // the services picked when booking (one row each, sent in one request).
+        // they get replaced by what was actually done when the dentist completes the visit
         supabase.from(SERVICES_TABLE).insert(
-            AppointmentServiceRow(appointmentId = newId, serviceId = serviceId)
+            serviceIds.distinct().map { AppointmentServiceRow(appointmentId = newId, serviceId = it) }
         )
         newId
     }

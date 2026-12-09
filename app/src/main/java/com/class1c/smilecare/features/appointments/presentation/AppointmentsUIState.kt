@@ -7,4 +7,5 @@ data class AppointmentsUIState(
     val selectedTab: Int = 0, // 0 upcoming, 1 past, 2 cancelled
     val isLoading: Boolean = false,
     val errorMessage: String? = null,
+    val offlineSince: String? = null, // patient with no internet: when the saved copy is from, null = online
 )

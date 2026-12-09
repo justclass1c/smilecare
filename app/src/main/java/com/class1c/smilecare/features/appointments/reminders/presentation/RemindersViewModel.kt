@@ -1,13 +1,18 @@
 package com.class1c.smilecare.features.appointments.reminders.presentation
 
 import android.content.Context
-import androidx.core.content.edit
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.class1c.smilecare.di.UserSession
-import com.class1c.smilecare.domain.model.AppointmentStatus
+import com.class1c.smilecare.domain.model.Appointment
+import com.class1c.smilecare.domain.model.HomeDashboard
+import com.class1c.smilecare.domain.model.ReminderRules
 import com.class1c.smilecare.domain.model.user.Patient
 import com.class1c.smilecare.domain.repository.AppointmentRepository
+import com.class1c.smilecare.domain.repository.OfflineAppointmentStore
+import com.class1c.smilecare.features.appointments.reminders.ReminderNotifications
+import com.class1c.smilecare.features.appointments.reminders.ReminderScheduler
+import com.class1c.smilecare.features.payments.components.CLINIC_ZONE
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -15,61 +20,97 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import java.time.LocalDateTime
+import java.time.format.DateTimeFormatter
+import java.util.Locale
 import javax.inject.Inject
 
 /**
- * Reminder settings. For now the choices are only saved on the phone (SharedPreferences),
- * no real notification is sent yet.
+ * Reminder settings. The choices are saved by ReminderScheduler, which also books
+ * a real notification before each upcoming visit (WorkManager).
  */
 @HiltViewModel
 class RemindersViewModel @Inject constructor(
-    @ApplicationContext context: Context,
+    @ApplicationContext private val context: Context,
     private val appointmentRepository: AppointmentRepository,
+    private val offlineStore: OfflineAppointmentStore,
+    private val scheduler: ReminderScheduler,
     private val userSession: UserSession,
 ) : ViewModel() {
 
-    private val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+    // the patient's appointments. null until loaded, or if they couldn't be loaded at all
+    private var appointments: List<Appointment>? = null
 
     private val _uiState = MutableStateFlow(
         RemindersUIState(
-            remindersEnabled = prefs.getBoolean(KEY_ENABLED, true),
-            leadTime = prefs.getString(KEY_LEAD_TIME, null) ?: LEAD_TIME_OPTIONS.first(),
+            remindersEnabled = scheduler.enabled,
+            leadTime = scheduler.leadTime,
+            notificationsAllowed = ReminderNotifications.canPost(context),
         )
     )
 
     val uiState: StateFlow<RemindersUIState> = _uiState.asStateFlow()
 
     init {
-        loadNextAppointment()
+        loadAppointments()
     }
 
-    fun onEvent(event: RemindersEvent) = when (event) {
-        is RemindersEvent.ToggleReminders -> {
-            prefs.edit { putBoolean(KEY_ENABLED, event.enabled) }
-            _uiState.update { it.copy(remindersEnabled = event.enabled) }
-        }
+    fun onEvent(event: RemindersEvent) {
+        when (event) {
+            is RemindersEvent.ToggleReminders -> {
+                scheduler.enabled = event.enabled
+                _uiState.update { it.copy(remindersEnabled = event.enabled, testSent = false) }
+                reschedule()
+            }
 
-        is RemindersEvent.SelectLeadTime -> {
-            prefs.edit { putString(KEY_LEAD_TIME, event.leadTime) }
-            _uiState.update { it.copy(leadTime = event.leadTime) }
+            is RemindersEvent.SelectLeadTime -> {
+                scheduler.leadTime = event.leadTime
+                _uiState.update { it.copy(leadTime = event.leadTime, testSent = false) }
+                reschedule()
+            }
+
+            RemindersEvent.SendTest -> {
+                scheduler.sendTest(_uiState.value.previewMessage())
+                _uiState.update { it.copy(testSent = true) }
+            }
+
+            RemindersEvent.CheckPermission -> {
+                _uiState.update { it.copy(notificationsAllowed = ReminderNotifications.canPost(context)) }
+            }
         }
     }
 
-    private fun loadNextAppointment() {
+    private fun loadAppointments() {
         val patient = userSession.currentUser.value as? Patient ?: return
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true) }
-            // the list is already sorted by date and time, so the first scheduled one is the next visit
-            val next = runCatching { appointmentRepository.listAppointmentsForPatient(patient.id) }
-                .getOrDefault(emptyList())
-                .firstOrNull { it.status == AppointmentStatus.SCHEDULED }
-            _uiState.update { it.copy(isLoading = false, nextAppointment = next) }
+            // no internet: use the copy saved on the phone
+            val list = runCatching { appointmentRepository.listAppointmentsForPatient(patient.id) }
+                .getOrElse { runCatching { offlineStore.load(patient.id)?.appointments }.getOrNull() }
+            appointments = list
+            if (list != null) scheduler.sync(list)
+            _uiState.update {
+                it.copy(
+                    isLoading = false,
+                    nextAppointment = list?.let { all -> HomeDashboard.nextAppointment(all, LocalDateTime.now(CLINIC_ZONE), todayOnly = false) },
+                    nextReminderAt = nextReminderText(list),
+                )
+            }
         }
     }
 
-    private companion object {
-        const val PREFS_NAME = "reminder_settings"
-        const val KEY_ENABLED = "reminders_enabled"
-        const val KEY_LEAD_TIME = "lead_time"
+    // settings changed: book the reminders again with the new choice
+    private fun reschedule() {
+        val list = appointments
+        if (list != null) scheduler.sync(list) else if (!scheduler.enabled) scheduler.cancelAll()
+        _uiState.update { it.copy(nextReminderAt = nextReminderText(list)) }
+    }
+
+    private fun nextReminderText(list: List<Appointment>?): String? {
+        if (list == null || !scheduler.enabled) return null
+        val option = scheduler.leadTime
+        val next = ReminderRules.upcoming(list, option, LocalDateTime.now(CLINIC_ZONE)).firstOrNull() ?: return null
+        return ReminderRules.reminderTime(next, option)
+            ?.format(DateTimeFormatter.ofPattern("EEE, d MMM 'at' h:mm a", Locale.ENGLISH))
     }
 }

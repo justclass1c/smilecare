@@ -15,6 +15,7 @@ data class HomeUIState(
     val secondaryMetricHint: String = "",    // e.g. "4 invoices paid today"
 
     val upcomingAppointment: AppointmentSummary? = null,
+    val offlineSince: String? = null, // patient with no internet: the card comes from the saved copy
 
     val isLoading: Boolean = false,
     val error: String? = null
