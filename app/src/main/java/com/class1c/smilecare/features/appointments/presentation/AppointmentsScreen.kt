@@ -29,6 +29,7 @@ import androidx.compose.ui.unit.dp
 import com.class1c.smilecare.domain.model.AppointmentStatus
 import com.class1c.smilecare.domain.model.user.UserRole
 import com.class1c.smilecare.features.appointments.components.LoadingRow
+import com.class1c.smilecare.features.appointments.components.OfflineBanner
 import com.class1c.smilecare.features.appointments.components.formatDate
 import com.class1c.smilecare.features.appointments.components.formatTime
 import com.class1c.smilecare.features.appointments.components.serviceNames
@@ -66,8 +67,8 @@ fun AppointmentsScreen(
         UserRole.DENTIST -> "My schedule"
         else -> "All appointments"
     }
-    // dentists do not book appointments, only patients and the nurse
-    val canBook = role != UserRole.DENTIST
+    // dentists do not book appointments, only patients and the nurse. booking needs internet
+    val canBook = role != UserRole.DENTIST && state.offlineSince == null
 
     // upcoming = still scheduled, past = completed, cancelled = cancelled
     val visible = state.appointments.filter { appointment ->
@@ -129,6 +130,10 @@ fun AppointmentsScreen(
                     icon = Icons.Filled.Notifications,
                 )
             }
+        }
+
+        if (state.offlineSince != null) {
+            OfflineBanner(savedAt = state.offlineSince)
         }
 
         SmileTabs(

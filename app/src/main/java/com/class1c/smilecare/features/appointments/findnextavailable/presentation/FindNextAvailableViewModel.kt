@@ -39,8 +39,14 @@ class FindNextAvailableViewModel @Inject constructor(
     }
 
     fun onEvent(event: FindNextAvailableEvent) = when (event) {
-        is FindNextAvailableEvent.SelectService -> _uiState.update {
-            it.copy(selectedServiceId = event.serviceId, invalidService = null)
+        // several services can be ticked for one appointment
+        is FindNextAvailableEvent.ToggleService -> _uiState.update {
+            val selected = if (event.serviceId in it.selectedServiceIds) {
+                it.selectedServiceIds - event.serviceId
+            } else {
+                it.selectedServiceIds + event.serviceId
+            }
+            it.copy(selectedServiceIds = selected, invalidService = null)
         }
 
         // different dentist = different free slots, so clear the old results
@@ -75,8 +81,8 @@ class FindNextAvailableViewModel @Inject constructor(
 
     private fun findSlots() {
         val state = _uiState.value
-        if (state.selectedServiceId.isBlank()) {
-            _uiState.update { it.copy(invalidService = "Please choose a service.") }
+        if (state.selectedServiceIds.isEmpty()) {
+            _uiState.update { it.copy(invalidService = "Please choose at least one service.") }
             return
         }
         val patientId = (userSession.currentUser.value as? Patient)?.id ?: ""
@@ -131,7 +137,7 @@ class FindNextAvailableViewModel @Inject constructor(
                         reason = "",
                         status = AppointmentStatus.SCHEDULED,
                     ),
-                    serviceId = state.selectedServiceId,
+                    serviceIds = state.selectedServiceIds.toList(),
                 )
             }.onSuccess { newId ->
                 if (newId == null) {

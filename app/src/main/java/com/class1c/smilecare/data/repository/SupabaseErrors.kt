@@ -1,5 +1,6 @@
 package com.class1c.smilecare.data.repository
 
+import com.class1c.smilecare.domain.model.OfflineException
 import io.github.jan.supabase.exceptions.HttpRequestException
 import io.github.jan.supabase.postgrest.exception.PostgrestRestException
 
@@ -11,7 +12,8 @@ internal suspend fun <T> withFriendlyErrors(block: suspend () -> T): T {
     } catch (e: PostgrestRestException) {
         throw IllegalStateException(friendlyMessage(e), e)
     } catch (e: HttpRequestException) {
-        throw IllegalStateException("Could not reach the server. Check your internet connection and try again.", e)
+        // its own type, so screens can fall back to the copy saved on the phone
+        throw OfflineException("Could not reach the server. Check your internet connection and try again.")
     }
 }
 

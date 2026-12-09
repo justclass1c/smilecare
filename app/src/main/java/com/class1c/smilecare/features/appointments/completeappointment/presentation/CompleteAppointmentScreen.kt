@@ -64,6 +64,7 @@ fun CompleteAppointmentScreen(
     state: CompleteAppointmentUIState,
     onEvent: (CompleteAppointmentEvent) -> Unit,
     onBackClick: () -> Unit = {},
+    onDoneClick: () -> Unit = {}, // back to the schedule / list, skipping the appointment page
 ) {
     LaunchedEffect(appointmentId) {
         onEvent(CompleteAppointmentEvent.Load(appointmentId))
@@ -123,7 +124,7 @@ fun CompleteAppointmentScreen(
                 tone = StatusTone.SUCCESS,
                 icon = Icons.Filled.Check,
             )
-            PrimaryButton(text = "Back to schedule", onClick = onBackClick)
+            PrimaryButton(text = "Done", onClick = onDoneClick)
             return@SmileScreen
         }
 

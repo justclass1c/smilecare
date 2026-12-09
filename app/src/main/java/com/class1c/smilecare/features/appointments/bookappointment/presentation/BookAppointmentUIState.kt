@@ -19,7 +19,7 @@ data class BookAppointmentUIState(
 
     // what the user picked
     val selectedPatientId: String = "",
-    val selectedServiceId: String = "",
+    val selectedServiceIds: Set<String> = emptySet(), // one or more services
     val selectedDentistId: String = ANY_DENTIST,
     val reason: String = "",
     val selectedDate: String = "", // yyyy-MM-dd
@@ -41,3 +41,13 @@ data class BookAppointmentUIState(
     val invalidDate: String? = null,
     val invalidTime: String? = null,
 )
+
+// the ticked services, in catalogue order
+val BookAppointmentUIState.selectedServices: List<Service>
+    get() = services.filter { it.serviceID in selectedServiceIds }
+
+val BookAppointmentUIState.totalPrice: Float
+    get() = selectedServices.sumOf { it.price.toDouble() }.toFloat()
+
+val BookAppointmentUIState.totalDuration: Int
+    get() = selectedServices.sumOf { it.duration }

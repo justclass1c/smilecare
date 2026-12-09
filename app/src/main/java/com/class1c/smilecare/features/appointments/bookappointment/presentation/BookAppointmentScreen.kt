@@ -12,6 +12,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Group
 import androidx.compose.material.icons.filled.MedicalServices
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -57,6 +58,7 @@ fun BookAppointmentScreen(
     onBackClick: () -> Unit = {},
     onViewAppointmentClick: (String) -> Unit = {},
     onSetReminderClick: () -> Unit = {},
+    onDoneClick: () -> Unit = {}, // back to where the booking was started
 ) {
     val bookedId = state.bookedAppointmentId
 
@@ -91,6 +93,10 @@ fun BookAppointmentScreen(
                     onClick = onSetReminderClick,
                 )
             }
+            OutlineButton(
+                text = "Done",
+                onClick = onDoneClick,
+            )
             return@SmileScreen
         }
 
@@ -117,16 +123,18 @@ fun BookAppointmentScreen(
 
 @Composable
 private fun BookingSummaryStrip(state: BookAppointmentUIState) {
-    val service = state.services.firstOrNull { it.serviceID == state.selectedServiceId }
     SmileCard {
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(2.dp),
+            ) {
                 Text(
-                    text = service?.serviceName ?: "Appointment",
+                    text = state.selectedServices.joinToString(", ") { it.serviceName }.ifBlank { "Appointment" },
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.SemiBold,
                 )
@@ -149,7 +157,7 @@ private fun StepOne(state: BookAppointmentUIState, onEvent: (BookAppointmentEven
         fontWeight = FontWeight.SemiBold,
     )
     Text(
-        text = "Choose a service and who you'd like to see.",
+        text = "Choose one or more services and who you'd like to see.",
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
@@ -167,14 +175,16 @@ private fun StepOne(state: BookAppointmentUIState, onEvent: (BookAppointmentEven
         )
     }
 
-    SectionTitle(title = "Choose a service *")
+    SectionTitle(title = "Choose services *")
     if (state.services.isEmpty()) {
         NoticeCard(text = "No services are available right now.")
     }
+    // tick as many as needed for this visit
     state.services.forEach { service ->
+        val ticked = service.serviceID in state.selectedServiceIds
         ChoiceCard(
-            selected = service.serviceID == state.selectedServiceId,
-            onClick = { onEvent(BookAppointmentEvent.SelectService(service.serviceID)) },
+            selected = ticked,
+            onClick = { onEvent(BookAppointmentEvent.ToggleService(service.serviceID)) },
         ) {
             Box(
                 modifier = Modifier
@@ -190,7 +200,7 @@ private fun StepOne(state: BookAppointmentUIState, onEvent: (BookAppointmentEven
                     tint = MaterialTheme.colorScheme.onPrimaryContainer,
                 )
             }
-            Column {
+            Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = service.serviceName,
                     style = MaterialTheme.typography.labelLarge,
@@ -202,7 +212,21 @@ private fun StepOne(state: BookAppointmentUIState, onEvent: (BookAppointmentEven
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
+            Checkbox(
+                checked = ticked,
+                onCheckedChange = { onEvent(BookAppointmentEvent.ToggleService(service.serviceID)) },
+            )
         }
+    }
+    // "2 services · 45 min · RM 150.00"
+    if (state.selectedServices.isNotEmpty()) {
+        val count = state.selectedServices.size
+        Text(
+            text = "$count service${if (count == 1) "" else "s"} · ${state.totalDuration} min · ${formatPrice(state.totalPrice)}",
+            style = MaterialTheme.typography.labelLarge,
+            fontWeight = FontWeight.SemiBold,
+            color = MaterialTheme.colorScheme.primary,
+        )
     }
     if (state.invalidService != null) {
         Text(
@@ -349,7 +373,6 @@ private fun StepTwo(state: BookAppointmentUIState, onEvent: (BookAppointmentEven
 
 @Composable
 private fun StepThree(state: BookAppointmentUIState, onEvent: (BookAppointmentEvent) -> Unit) {
-    val service = state.services.firstOrNull { it.serviceID == state.selectedServiceId }
     val dentistName = if (state.selectedDentistId == ANY_DENTIST) {
         "Any available dentist"
     } else {
@@ -375,14 +398,18 @@ private fun StepThree(state: BookAppointmentUIState, onEvent: (BookAppointmentEv
                 value = state.patients.firstOrNull { it.id == state.selectedPatientId }?.name ?: "-",
             )
         }
-        DetailRow(label = "Service", value = service?.serviceName ?: "-")
+        DetailRow(
+            label = if (state.selectedServices.size > 1) "Services" else "Service",
+            value = state.selectedServices.joinToString("\n") { it.serviceName }.ifBlank { "-" },
+        )
         DetailRow(label = "Dentist", value = dentistName)
         DetailRow(label = "Date", value = formatDate(state.selectedDate))
         DetailRow(
             label = "Time",
             value = "${formatTime(state.selectedTime)} – ${formatTime(ClinicSchedule.endTimeOf(state.selectedTime))}",
         )
-        DetailRow(label = "Price estimate", value = formatPrice(service?.price ?: 0f))
+        DetailRow(label = "Treatment time", value = "${state.totalDuration} min")
+        DetailRow(label = "Price estimate", value = formatPrice(state.totalPrice))
     }
 
     SectionTitle(title = "Reason / notes")
@@ -413,7 +440,7 @@ private fun BookingFooter(
     onClick: () -> Unit,
     enabled: Boolean = true,
 ) {
-    val price = state.services.firstOrNull { it.serviceID == state.selectedServiceId }?.price ?: 0f
+    val price = state.totalPrice
     SmileCard {
         Row(
             modifier = Modifier.fillMaxWidth(),

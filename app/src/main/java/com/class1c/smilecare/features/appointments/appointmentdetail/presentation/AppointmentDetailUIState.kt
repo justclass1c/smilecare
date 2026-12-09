@@ -10,6 +10,7 @@ data class AppointmentDetailUIState(
     val patient: Patient? = null, // only loaded for the dentist and nurse (allergies etc.)
     val payment: Payment? = null, // the invoice, once one is issued for a completed appointment
     val itemsUsed: List<ItemUsage> = emptyList(), // staff only: items used in a completed visit
+    val offlineSince: String? = null, // patient with no internet: shown from the saved copy, null = online
     val isLoading: Boolean = false,
     val errorMessage: String? = null,
 )

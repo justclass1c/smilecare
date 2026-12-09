@@ -1,6 +1,7 @@
 package com.class1c.smilecare.features.appointments.findnextavailable.presentation
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -12,6 +13,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -53,7 +55,9 @@ fun FindNextAvailableScreen(
         state.bookedAppointmentId?.let { onBooked(it) }
     }
 
-    val service = state.services.firstOrNull { it.serviceID == state.selectedServiceId }
+    val chosen = state.selectedServices
+    val chosenText = chosen.joinToString(", ") { it.serviceName }.ifBlank { "-" }
+    val chosenPrice = chosen.sumOf { it.price.toDouble() }.toFloat()
 
     SmileScreen(
         title = "Find next available",
@@ -97,15 +101,33 @@ fun FindNextAvailableScreen(
             return@SmileScreen
         }
 
-        SimpleDropdown(
-            label = "Service *",
-            placeholder = "Select a service",
-            options = state.services.map { it.serviceID to "${it.serviceName} · ${formatPrice(it.price)}" },
-            selectedId = state.selectedServiceId,
-            onSelect = { onEvent(FindNextAvailableEvent.SelectService(it)) },
-            isError = state.invalidService != null,
-            errorText = state.invalidService,
-        )
+        // tick one or more services
+        SectionTitle(title = "Services *")
+        state.services.forEach { service ->
+            val ticked = service.serviceID in state.selectedServiceIds
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable { onEvent(FindNextAvailableEvent.ToggleService(service.serviceID)) },
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Checkbox(
+                    checked = ticked,
+                    onCheckedChange = { onEvent(FindNextAvailableEvent.ToggleService(service.serviceID)) },
+                )
+                Text(
+                    text = "${service.serviceName} · ${formatPrice(service.price)} · ${service.duration} min",
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+            }
+        }
+        if (state.invalidService != null) {
+            Text(
+                text = state.invalidService,
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.error,
+            )
+        }
         SimpleDropdown(
             label = "Dentist",
             placeholder = "Any available dentist",
@@ -131,7 +153,7 @@ fun FindNextAvailableScreen(
 
         if (!state.hasSearched) {
             NoticeCard(
-                text = "Choose a service and dentist, then search for the earliest opening.",
+                text = "Choose your services and dentist, then search for the earliest opening.",
             )
             return@SmileScreen
         }
@@ -154,7 +176,7 @@ fun FindNextAvailableScreen(
                 fontWeight = FontWeight.SemiBold,
             )
             Text(
-                text = "${service?.serviceName ?: "-"} · ${formatPrice(service?.price ?: 0f)}",
+                text = "$chosenText · ${formatPrice(chosenPrice)}",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

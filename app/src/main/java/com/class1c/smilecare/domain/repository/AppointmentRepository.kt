@@ -20,7 +20,8 @@ interface AppointmentRepository {
     // only scheduled appointments between the two dates (yyyy-MM-dd), used for the double booking check
     suspend fun listBookedSlots(fromDate: String, toDate: String): List<Appointment>
 
-    suspend fun bookAppointment(appointment: Appointment, serviceId: String): String // returns the new appointmentID
+    // one or more services. returns the new appointmentID
+    suspend fun bookAppointment(appointment: Appointment, serviceIds: List<String>): String
 
     suspend fun rescheduleAppointment(appointmentId: String, dentistId: String, date: String, startTime: String)
 

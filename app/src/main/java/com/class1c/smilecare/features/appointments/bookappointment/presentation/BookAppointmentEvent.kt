@@ -2,7 +2,7 @@ package com.class1c.smilecare.features.appointments.bookappointment.presentation
 
 sealed interface BookAppointmentEvent {
     data class SelectPatient(val patientId: String) : BookAppointmentEvent
-    data class SelectService(val serviceId: String) : BookAppointmentEvent
+    data class ToggleService(val serviceId: String) : BookAppointmentEvent // tick / untick
     data class SelectDentist(val dentistId: String) : BookAppointmentEvent
     data class UpdateReason(val reason: String) : BookAppointmentEvent
     data class SelectDate(val date: String) : BookAppointmentEvent
