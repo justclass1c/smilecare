@@ -3,7 +3,6 @@ package com.class1c.smilecare.features.inventory.presentation
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.class1c.smilecare.domain.model.RestockAdvice
-import com.class1c.smilecare.domain.model.RestockAdviceRules
 import com.class1c.smilecare.domain.repository.InventoryAdvisorRepository
 import com.class1c.smilecare.domain.repository.ItemRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -73,10 +72,7 @@ class InventoryViewModel @Inject constructor(
             runCatching {
                 val usage = itemRepository.listUsageSince(sevenDaysAgoIso())
                 if (usage.isEmpty()) {
-                    RestockAdvice(
-                        rows = emptyList(),
-                        summary = RestockAdviceRules.buildSentence(emptyList()),
-                    )
+                    RestockAdvice(rows = emptyList())
                 } else {
                     val stock = _uiState.value.items.ifEmpty { itemRepository.listItems() }
                     inventoryAdvisorRepository.suggestRestock(

@@ -16,6 +16,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -46,15 +47,10 @@ fun InventoryScreen(
     items: List<Item> = emptyList(),
     isLoading: Boolean = false,
     errorMessage: String? = null,
-<<<<<<< Updated upstream
-    selectedTab: Int = 0,
-    onTabChange: (Int) -> Unit = {},
-=======
     showAssistance: Boolean = false,
     advice: RestockAdvice? = null,
     isAdviceLoading: Boolean = false,
     adviceErrorMessage: String? = null,
->>>>>>> Stashed changes
     onItemClick: (String) -> Unit = {},
     onAddClick: () -> Unit = {},
     onRetryClick: () -> Unit = {},
@@ -65,9 +61,13 @@ fun InventoryScreen(
     onNavigate: (Route) -> Unit = {},
 ) {
     var searchQuery by remember { mutableStateOf("") }
+    var selectedTab by rememberSaveable { mutableStateOf(0) }
 
     val visibleItems = items
-        .filter { it.itemName.contains(searchQuery, ignoreCase = true) }
+        .filter {
+            it.itemName.contains(searchQuery, ignoreCase = true) ||
+                it.itemID.contains(searchQuery, ignoreCase = true)
+        }
         .let { filtered ->
             if (selectedTab == 1) {
                 filtered.filter { it.quantity < LOW_STOCK_THRESHOLD }
@@ -113,7 +113,7 @@ fun InventoryScreen(
             label = "Search inventory",
             value = searchQuery,
             onValueChange = { searchQuery = it },
-            placeholder = "Search",
+            placeholder = "Name or ID",
         )
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -137,7 +137,7 @@ fun InventoryScreen(
         SmileTabs(
             options = listOf("All items", "Low stock"),
             selectedIndex = selectedTab,
-            onSelect = onTabChange,
+            onSelect = { selectedTab = it },
         )
 
         if (isLoading) {
@@ -181,7 +181,7 @@ fun InventoryScreen(
                 ListRow(
                     icon = Icons.Filled.Inventory2,
                     title = item.itemName,
-                    subtitle = "${item.quantity} units · RM %.2f".format(item.price),
+                    subtitle = "${item.itemID} · ${item.quantity} units · RM %.2f".format(item.price),
                     badgeText = stockLabel(item.quantity),
                     badgeTone = stockTone(item.quantity),
                     onClick = { onItemClick(item.itemName) },

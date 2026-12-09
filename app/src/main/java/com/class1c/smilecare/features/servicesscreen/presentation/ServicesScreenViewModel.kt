@@ -3,7 +3,6 @@ package com.class1c.smilecare.features.servicesscreen.presentation
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.class1c.smilecare.domain.repository.ServiceRepository
-import com.class1c.smilecare.features.services.servicesformscreen.presentation.ServiceFormUIState
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -20,13 +19,15 @@ class ServicesScreenViewModel @Inject constructor(
 
     val uiState: StateFlow<ServicesScreenUIState> = _uiState.asStateFlow()
 
-    init { // once view model launches...
+    fun onEvent(event: ServicesScreenEvent) = when (event) {
+        is ServicesScreenEvent.UpdateSearchQuery -> _uiState.update { it.copy(searchQuery = event.query) }
+    }
+
+    fun refresh() {
         viewModelScope.launch { // launch coroutine to get services
             runCatching { serviceRepository.listServices() }
                 .onSuccess { list -> _uiState.update { it.copy(services = list) } }
-                // TODO: .onFailure {}
+                .onFailure { e -> _uiState.update { it.copy(error = "Failed to fetch services. Please try again.") } }
         }
-
     }
-
 }

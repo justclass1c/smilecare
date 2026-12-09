@@ -7,9 +7,10 @@ interface EquipmentRepository {
 
     suspend fun insertEquipment(equipment: Equipment)
 
+    /** Returns the next free equipment id, e.g. `E00003`. */
+    suspend fun nextEquipmentId(): String
+
     suspend fun updateEquipmentStatus(equipmentName: String, status: String)
-<<<<<<< Updated upstream
-=======
 
     suspend fun updateEquipmentMaintenanceDate(equipmentName: String, maintenanceDate: String)
 
@@ -21,5 +22,4 @@ interface EquipmentRepository {
 
     /** Deletes the asset from the Equipment table. */
     suspend fun deleteEquipment(equipmentName: String)
->>>>>>> Stashed changes
 }

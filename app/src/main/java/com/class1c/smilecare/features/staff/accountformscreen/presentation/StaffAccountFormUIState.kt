@@ -3,6 +3,9 @@ package com.class1c.smilecare.features.staff.accountformscreen.presentation
 import com.class1c.smilecare.domain.model.user.UserRole
 
 data class StaffAccountFormUIState(
+    // set from the route; "new" = add mode, anything else = edit mode
+    val userId: String = "",
+
     // input fields
     val fullName: String = "",
     val dateOfBirth: String = "",
@@ -10,9 +13,11 @@ data class StaffAccountFormUIState(
     val nric: String = "",
     val email: String = "",
     val phoneNo: String = "",
+    // TODO: only patients can see password and confirm password for their own profile
     val password: String = "",
     val confirmPassword: String = "",
     val roleIndex: Int = 0,
+    val role: UserRole = UserRole.PATIENT,
 
     // patient-exclusive fields
     val allergies: String = "",
@@ -25,6 +30,10 @@ data class StaffAccountFormUIState(
 
     // nurse-exclusive fields
     val nurseId: String = "",
+
+    // nurse authorization for edits (mock key = typed secret for now)
+    val encryptionKey: String = "",
+    val invalidEncryptionKey: String? = null,
 
     // validation states
     // nullable error message: null = field is valid, non-null = reason shown to the user
@@ -47,5 +56,8 @@ data class StaffAccountFormUIState(
 
     // true when account creation succeeded (navigation trigger)
     val isRegistered: Boolean = false,
-    val successMessage: String? = null
+    val successTitle: String = "",
+    val successMessage: String? = null,
+
+    val error: String? = null
 )

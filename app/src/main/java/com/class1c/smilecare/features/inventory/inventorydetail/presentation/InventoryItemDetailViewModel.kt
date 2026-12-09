@@ -41,6 +41,7 @@ class InventoryItemDetailViewModel @Inject constructor(
                         _uiState.update {
                             it.copy(
                                 isLoading = false,
+                                itemID = item.itemID,
                                 itemName = item.itemName,
                                 amount = item.quantity.toString(),
                                 price = item.price,

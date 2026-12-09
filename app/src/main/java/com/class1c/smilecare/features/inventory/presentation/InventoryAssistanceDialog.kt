@@ -32,8 +32,8 @@ import com.class1c.smilecare.ui.components.TextAction
 /**
  * Dialog opened by the "Assistance" button on the Inventory screen.
  *
- * It shows the 7-day usage table and the fixed restock sentence returned by
- * the ViewModel. Loading and error states are hoisted so they survive rotation.
+ * It shows the item and how much of each item needs to be restocked. Loading
+ * and error states are hoisted so they survive rotation.
  */
 @Composable
 fun InventoryAssistanceDialog(
@@ -63,12 +63,6 @@ fun InventoryAssistanceDialog(
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.SemiBold,
                 )
-                Text(
-                    text = "DeepSeek predicts the next 7 days from recent usage, " +
-                        "then restocks to that level.",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
 
                 when {
                     isLoading -> Row(
@@ -96,18 +90,20 @@ fun InventoryAssistanceDialog(
                     }
 
                     advice != null -> {
-                        if (advice.rows.isEmpty()) {
-                            NoticeCard(
+                        val restockRows = advice.rows.filter { it.restockQuantity > 0 }
+                        when {
+                            advice.rows.isEmpty() -> NoticeCard(
                                 text = "No item usage was recorded in the last 7 days.",
                                 title = "No usage yet",
                             )
-                        } else {
-                            UsageTable(rows = advice.rows)
+
+                            restockRows.isEmpty() -> NoticeCard(
+                                text = "Every item has enough stock for the next 7 days.",
+                                title = "All stocked up",
+                            )
+
+                            else -> RestockTable(rows = restockRows)
                         }
-                        Text(
-                            text = advice.summary,
-                            style = MaterialTheme.typography.bodyMedium,
-                        )
                     }
                 }
 
@@ -125,7 +121,7 @@ fun InventoryAssistanceDialog(
 }
 
 @Composable
-private fun UsageTable(rows: List<RestockAdviceRow>) {
+private fun RestockTable(rows: List<RestockAdviceRow>) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(12.dp),
@@ -138,13 +134,13 @@ private fun UsageTable(rows: List<RestockAdviceRow>) {
                     .padding(horizontal = 12.dp, vertical = 10.dp),
             ) {
                 Text(
-                    text = "item",
+                    text = "Item",
                     modifier = Modifier.weight(1f),
                     style = MaterialTheme.typography.labelLarge,
                     fontWeight = FontWeight.SemiBold,
                 )
                 Text(
-                    text = "amount used",
+                    text = "Restock Amount",
                     modifier = Modifier.weight(1f),
                     style = MaterialTheme.typography.labelLarge,
                     fontWeight = FontWeight.SemiBold,
@@ -164,7 +160,7 @@ private fun UsageTable(rows: List<RestockAdviceRow>) {
                         style = MaterialTheme.typography.bodyMedium,
                     )
                     Text(
-                        text = row.amountUsed.toString(),
+                        text = row.restockQuantity.toString(),
                         modifier = Modifier.weight(1f),
                         style = MaterialTheme.typography.bodyMedium,
                         textAlign = TextAlign.End,

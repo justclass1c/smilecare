@@ -1,0 +1,8 @@
+# Supabase CLI project configuration.
+# The CLI needs this file at the repo root to know which project to deploy to.
+project_id = "rtbdfctagghngwqnazfa"
+
+[functions.verify-staff-key]
+enabled = true
+verify_jwt = false
+entrypoint = "./functions/verify-staff-key/index.ts"

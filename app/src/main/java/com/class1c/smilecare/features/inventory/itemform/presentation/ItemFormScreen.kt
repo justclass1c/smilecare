@@ -70,6 +70,12 @@ fun ItemFormScreen(
 
         SectionTitle(title = "Item details")
         SmileTextField(
+            label = "Inventory ID",
+            value = state.inventoryID.ifBlank { "Generating..." },
+            readOnly = true,
+        )
+
+        SmileTextField(
             label = "Name *",
             value = state.name,
             onValueChange = { onEvent(ItemFormEvent.UpdateName(it)) },

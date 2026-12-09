@@ -1,6 +1,6 @@
 package com.class1c.smilecare.domain.model
 
-/** One row of the 7-day usage table shown by the Inventory assistance dialog. */
+/** One row of the restock table shown by the Inventory assistance dialog. */
 data class RestockAdviceRow(
     val itemName: String,
     val amountUsed: Int,
@@ -12,5 +12,4 @@ data class RestockAdviceRow(
 /** Advice returned for the Inventory "Assistance" dialog. */
 data class RestockAdvice(
     val rows: List<RestockAdviceRow>,
-    val summary: String,
 )

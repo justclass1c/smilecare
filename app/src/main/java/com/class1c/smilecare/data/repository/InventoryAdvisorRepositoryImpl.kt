@@ -34,8 +34,7 @@ import javax.inject.Singleton
  * Flash 1017 (official model id `deepseek-flash`) predicts how much of each
  * item is needed for the next 7 days. The app then sets the restock quantity
  * to `max(0, predictedNext7Days - currentStock)`, so the stock is topped up to
- * the predicted need. The table and fixed summary sentence are built in the
- * app so the output always keeps the required format.
+ * the predicted need. The restock table is built in the app.
  */
 @Singleton
 class InventoryAdvisorRepositoryImpl @Inject constructor() : InventoryAdvisorRepository {
@@ -55,10 +54,7 @@ class InventoryAdvisorRepositoryImpl @Inject constructor() : InventoryAdvisorRep
         }
 
         if (usage.isEmpty()) {
-            return RestockAdvice(
-                rows = emptyList(),
-                summary = RestockAdviceRules.buildSentence(emptyList()),
-            )
+            return RestockAdvice(rows = emptyList())
         }
 
         val fallbackPredictions = RestockAdviceRules.predictionsFromUsage(usage)
@@ -123,10 +119,7 @@ class InventoryAdvisorRepositoryImpl @Inject constructor() : InventoryAdvisorRep
         }
 
         val rows = RestockAdviceRules.rows(usage, predictions, stock)
-        return RestockAdvice(
-            rows = rows,
-            summary = RestockAdviceRules.buildSentence(rows),
-        )
+        return RestockAdvice(rows = rows)
     }
 
     private fun readPredictions(parsed: kotlinx.serialization.json.JsonObject): Map<String, Int> {

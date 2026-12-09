@@ -44,7 +44,10 @@ sealed interface Route {
     }
 
     data object CompleteAppointment : Route {
-        override val path: String = "complete-appointment"
+        const val ID_ARG: String = "appointmentId"
+        override val path: String = "complete-appointment/{$ID_ARG}"
+
+        fun create(appointmentId: String): String = "complete-appointment/$appointmentId"
     }
 
     data object FindNextAvailable : Route {
@@ -93,6 +96,27 @@ sealed interface Route {
         override val path: String = "payments"
     }
 
+    data object IssueInvoice : Route {
+        const val ID_ARG: String = "appointmentId"
+        override val path: String = "issue-invoice/{$ID_ARG}"
+
+        fun create(appointmentId: String): String = "issue-invoice/$appointmentId"
+    }
+
+    data object InvoiceDetail : Route {
+        const val ID_ARG: String = "paymentId"
+        override val path: String = "invoice-detail/{$ID_ARG}"
+
+        fun create(paymentId: String): String = "invoice-detail/$paymentId"
+    }
+
+    data object PayInvoice : Route {
+        const val ID_ARG: String = "paymentId"
+        override val path: String = "pay-invoice/{$ID_ARG}"
+
+        fun create(paymentId: String): String = "pay-invoice/$paymentId"
+    }
+
     data object Services : Route {
         override val path: String = "services"
     }
@@ -111,22 +135,15 @@ sealed interface Route {
         fun create(serviceId: String = "new"): String = "service-form/$serviceId"
     }
 
-    data object DeleteService : Route {
-        const val ID_ARG: String = "serviceId"
-        override val path: String = "delete-service/{$ID_ARG}"
-
-        fun create(serviceId: String): String = "delete-service/$serviceId"
-    }
-
     data object StaffAccounts : Route {
         override val path: String = "staff-accounts"
     }
 
-    data object StaffAccountDetail : Route {
-        const val ID_ARG: String = "staffId"
-        override val path: String = "staff-account-detail/{$ID_ARG}"
+    data object UserAccountDetails : Route {
+        const val ID_ARG: String = "userId"
+        override val path: String = "user-account-details/{$ID_ARG}"
 
-        fun create(staffId: String): String = "staff-account-detail/$staffId"
+        fun create(userId: String): String = "user-account-details/$userId"
     }
 
     data object StaffAccountForm : Route {
@@ -188,15 +205,26 @@ sealed interface Route {
         override val path: String = "lucky-draw"
     }
 
+    data object MyLuckyTickets : Route {
+        override val path: String = "my-lucky-tickets"
+    }
+
     data object Profile : Route {
         override val path: String = "profile"
     }
 
     data object EditProfile : Route {
-        override val path: String = "edit-profile"
+        const val ID_ARG: String = "userId"
+        override val path: String = "edit-profile/{$ID_ARG}"
+
+        fun create(userId: String): String = "edit-profile/$userId"
     }
 
-    data object DeleteAccount : Route {
-        override val path: String = "delete-account"
+    data object ChangePassword : Route {
+        override val path: String = "change-password"
+    }
+
+    data object Chat : Route {
+        override val path: String = "chat"
     }
 }

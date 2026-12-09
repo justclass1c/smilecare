@@ -25,7 +25,12 @@ class EquipmentDetailViewModel @Inject constructor(
         if (equipmentName.isBlank()) return
         viewModelScope.launch {
             _uiState.update {
-                it.copy(equipmentName = equipmentName, isLoading = true, errorMessage = null)
+                it.copy(
+                    equipmentName = equipmentName,
+                    isLoading = true,
+                    isSaving = false,
+                    errorMessage = null,
+                )
             }
             runCatching { equipmentRepository.listEquipment() }
                 .onSuccess { items ->
@@ -41,8 +46,9 @@ class EquipmentDetailViewModel @Inject constructor(
                         _uiState.update {
                             it.copy(
                                 isLoading = false,
+                                equipmentID = equipment.equipmentID,
                                 equipmentName = equipment.equipmentName,
-                                location = equipment.location,
+                                maintenanceDate = equipment.maintenanceDate,
                                 status = equipment.status,
                             )
                         }
@@ -60,13 +66,9 @@ class EquipmentDetailViewModel @Inject constructor(
     }
 
     fun onEvent(event: EquipmentDetailEvent) = when (event) {
-        is EquipmentDetailEvent.SelectStatus -> _uiState.update {
-            it.copy(status = event.status, errorMessage = null)
-        }
+        is EquipmentDetailEvent.UpdateMaintenanceDate ->
+            updateMaintenanceDate(event.maintenanceDate)
 
-<<<<<<< Updated upstream
-        EquipmentDetailEvent.SaveStatus -> saveStatus()
-=======
         EquipmentDetailEvent.StartMaintenance -> startMaintenance()
         EquipmentDetailEvent.CompleteMaintenance -> completeMaintenance()
         EquipmentDetailEvent.RequestDelete -> _uiState.update {
@@ -78,26 +80,63 @@ class EquipmentDetailViewModel @Inject constructor(
         }
 
         EquipmentDetailEvent.ConfirmDelete -> deleteEquipment()
->>>>>>> Stashed changes
         EquipmentDetailEvent.Reload -> load(_uiState.value.equipmentName)
     }
 
-    private fun saveStatus() {
+    private fun updateMaintenanceDate(date: String) {
         val state = _uiState.value
         viewModelScope.launch {
             _uiState.update { it.copy(isSaving = true, errorMessage = null) }
             runCatching {
-                equipmentRepository.updateEquipmentStatus(
+                equipmentRepository.updateEquipmentMaintenanceDate(
                     equipmentName = state.equipmentName,
-                    status = state.status,
+                    maintenanceDate = date,
                 )
             }.onSuccess {
-                _uiState.update { it.copy(isSaving = false, isSaved = true) }
+                load(state.equipmentName)
             }.onFailure { error ->
                 _uiState.update {
                     it.copy(
                         isSaving = false,
-                        errorMessage = error.message ?: "Could not update the status.",
+                        errorMessage = error.message ?: "Could not update the maintenance date.",
+                    )
+                }
+            }
+        }
+    }
+
+    private fun startMaintenance() {
+        val state = _uiState.value
+        viewModelScope.launch {
+            _uiState.update { it.copy(isSaving = true, errorMessage = null) }
+            runCatching {
+                equipmentRepository.startEquipmentMaintenance(state.equipmentName)
+            }.onSuccess {
+                load(state.equipmentName)
+            }.onFailure { error ->
+                _uiState.update {
+                    it.copy(
+                        isSaving = false,
+                        errorMessage = error.message ?: "Could not start maintenance.",
+                    )
+                }
+            }
+        }
+    }
+
+    private fun completeMaintenance() {
+        val state = _uiState.value
+        viewModelScope.launch {
+            _uiState.update { it.copy(isSaving = true, errorMessage = null) }
+            runCatching {
+                equipmentRepository.completeEquipmentMaintenance(state.equipmentName)
+            }.onSuccess {
+                load(state.equipmentName)
+            }.onFailure { error ->
+                _uiState.update {
+                    it.copy(
+                        isSaving = false,
+                        errorMessage = error.message ?: "Could not complete maintenance.",
                     )
                 }
             }

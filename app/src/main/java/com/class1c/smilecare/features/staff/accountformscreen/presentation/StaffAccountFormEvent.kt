@@ -21,6 +21,7 @@ sealed interface StaffAccountFormEvent {
     data class UpdatePassword(val password: String): StaffAccountFormEvent
     data class UpdateConfirmPassword(val password: String, val confirmPassword: String): StaffAccountFormEvent
     data class UpdateRoleIndex(val roleIndex: Int): StaffAccountFormEvent
+    data class UpdateEncryptionKey(val key: String): StaffAccountFormEvent
 
     // patient exclusive
     data class UpdateAllergies(val allergies: String): StaffAccountFormEvent

@@ -2,11 +2,8 @@ package com.class1c.smilecare
 
 import com.class1c.smilecare.domain.model.Item
 import com.class1c.smilecare.domain.model.ItemUsageSummary
-import com.class1c.smilecare.domain.model.RestockAdviceRow
 import com.class1c.smilecare.domain.model.RestockAdviceRules
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /** Test cases for the Inventory "Assistance" 7-day restock advice. */
@@ -72,40 +69,5 @@ class RestockAdviceRulesTest {
 
         assertEquals(7, rows[0].predictedNext7Days)
         assertEquals(4, rows[0].restockQuantity)
-    }
-
-    @Test
-    fun buildSentence_matchesTheFixedFormatForTwoItems() {
-        val rows = listOf(
-            RestockAdviceRow("gloves", amountUsed = 2, restockQuantity = 40),
-            RestockAdviceRow("mask", amountUsed = 5, restockQuantity = 20),
-        )
-
-        assertEquals(
-            "base on the usage of item in last 7 days, the item that need to be " +
-                "restock is gloves which need to restock 40, and mask need to restock 20.",
-            RestockAdviceRules.buildSentence(rows),
-        )
-    }
-
-    @Test
-    fun buildSentence_withNothingToRestock() {
-        val rows = listOf(RestockAdviceRow("gloves", amountUsed = 2, restockQuantity = 0))
-
-        assertEquals(
-            "base on the usage of item in last 7 days, no item need to be restock.",
-            RestockAdviceRules.buildSentence(rows),
-        )
-    }
-
-    @Test
-    fun fixedFormat_isRecognised() {
-        assertTrue(
-            RestockAdviceRules.isFixedFormat(
-                "base on the usage of item in last 7 days, the item that need to be " +
-                    "restock is gloves which need to restock 40.",
-            )
-        )
-        assertFalse(RestockAdviceRules.isFixedFormat("Buy more gloves."))
     }
 }

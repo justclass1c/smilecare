@@ -92,6 +92,7 @@ fun InventoryItemDetailScreen(
 
             SectionTitle(title = "Item")
             SmileCard {
+                DetailRow(label = "Inventory ID", value = state.itemID)
                 DetailRow(label = "Name", value = state.itemName)
                 DetailRow(label = "Unit price", value = "RM %.2f".format(state.price))
             }

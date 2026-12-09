@@ -11,21 +11,32 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.class1c.smilecare.domain.model.user.UserRole
-import com.class1c.smilecare.features.appointments.presentation.AppointmentDetailScreen
+import com.class1c.smilecare.features.appointments.appointmentdetail.presentation.AppointmentDetailScreen
+import com.class1c.smilecare.features.appointments.appointmentdetail.presentation.AppointmentDetailViewModel
+import com.class1c.smilecare.features.appointments.bookappointment.presentation.BookAppointmentScreen
+import com.class1c.smilecare.features.appointments.bookappointment.presentation.BookAppointmentViewModel
+import com.class1c.smilecare.features.appointments.cancelappointment.presentation.CancelAppointmentScreen
+import com.class1c.smilecare.features.appointments.cancelappointment.presentation.CancelAppointmentViewModel
+import com.class1c.smilecare.features.appointments.completeappointment.presentation.CompleteAppointmentScreen
+import com.class1c.smilecare.features.appointments.completeappointment.presentation.CompleteAppointmentViewModel
+import com.class1c.smilecare.features.appointments.findnextavailable.presentation.FindNextAvailableScreen
+import com.class1c.smilecare.features.appointments.findnextavailable.presentation.FindNextAvailableViewModel
 import com.class1c.smilecare.features.appointments.presentation.AppointmentsScreen
-import com.class1c.smilecare.features.appointments.presentation.BookAppointmentScreen
-import com.class1c.smilecare.features.appointments.presentation.CancelAppointmentScreen
-import com.class1c.smilecare.features.appointments.presentation.CompleteAppointmentScreen
-import com.class1c.smilecare.features.appointments.presentation.FindNextAvailableScreen
-import com.class1c.smilecare.features.appointments.presentation.ReminderPreviewScreen
-import com.class1c.smilecare.features.appointments.presentation.RemindersScreen
-import com.class1c.smilecare.features.appointments.presentation.RescheduleAppointmentScreen
+import com.class1c.smilecare.features.appointments.presentation.AppointmentsViewModel
+import com.class1c.smilecare.features.appointments.reminders.presentation.ReminderPreviewScreen
+import com.class1c.smilecare.features.appointments.reminders.presentation.RemindersScreen
+import com.class1c.smilecare.features.appointments.reminders.presentation.RemindersViewModel
+import com.class1c.smilecare.features.appointments.rescheduleappointment.presentation.RescheduleAppointmentScreen
+import com.class1c.smilecare.features.appointments.rescheduleappointment.presentation.RescheduleAppointmentViewModel
 import com.class1c.smilecare.features.auth.login.presentation.LoginScreen
 import com.class1c.smilecare.features.auth.login.presentation.LoginViewModel
 import com.class1c.smilecare.features.auth.register.presentation.RegisterScreen
 import com.class1c.smilecare.features.auth.presentation.SplashScreen
 import com.class1c.smilecare.features.auth.register.presentation.RegisterViewModel
+import com.class1c.smilecare.features.chat.presentation.ChatScreen
+import com.class1c.smilecare.features.chat.presentation.ChatViewModel
 import com.class1c.smilecare.features.home.presentation.HomeScreen
+import com.class1c.smilecare.features.home.presentation.HomeViewModel
 import com.class1c.smilecare.features.inventory.equipmentdetail.presentation.EquipmentDetailScreen
 import com.class1c.smilecare.features.inventory.equipmentdetail.presentation.EquipmentDetailViewModel
 import com.class1c.smilecare.features.inventory.equipmentform.presentation.EquipmentFormScreen
@@ -38,27 +49,44 @@ import com.class1c.smilecare.features.inventory.presentation.EquipmentScreen
 import com.class1c.smilecare.features.inventory.presentation.EquipmentViewModel
 import com.class1c.smilecare.features.inventory.presentation.InventoryScreen
 import com.class1c.smilecare.features.inventory.presentation.InventoryViewModel
+import com.class1c.smilecare.features.lucky.mytickets.presentation.MyTicketsScreen
+import com.class1c.smilecare.features.lucky.mytickets.presentation.MyTicketsViewModel
 import com.class1c.smilecare.features.lucky.presentation.LuckyDrawScreen
+import com.class1c.smilecare.features.lucky.presentation.LuckyDrawViewModel
 import com.class1c.smilecare.features.manage.presentation.ManageClinicScreen
 import com.class1c.smilecare.features.manage.presentation.ManageClinicViewModel
+import com.class1c.smilecare.features.payments.invoicedetail.presentation.InvoiceDetailScreen
+import com.class1c.smilecare.features.payments.invoicedetail.presentation.InvoiceDetailViewModel
+import com.class1c.smilecare.features.payments.issueinvoice.presentation.IssueInvoiceScreen
+import com.class1c.smilecare.features.payments.issueinvoice.presentation.IssueInvoiceViewModel
+import com.class1c.smilecare.features.payments.payinvoice.presentation.PayInvoiceScreen
+import com.class1c.smilecare.features.payments.payinvoice.presentation.PayInvoiceViewModel
 import com.class1c.smilecare.features.payments.presentation.PaymentsScreen
+import com.class1c.smilecare.features.payments.presentation.PaymentsViewModel
 import com.class1c.smilecare.features.patients.presentation.PatientDetailScreen
-import com.class1c.smilecare.features.patients.presentation.PatientsScreen
-import com.class1c.smilecare.features.profile.presentation.DeleteAccountScreen
-import com.class1c.smilecare.features.profile.presentation.EditProfileScreen
+import com.class1c.smilecare.features.user.presentation.UsersScreen
+import com.class1c.smilecare.features.profile.changepassword.presentation.ChangePasswordScreen
+import com.class1c.smilecare.features.profile.changepassword.presentation.ChangePasswordViewModel
+import com.class1c.smilecare.features.profile.editprofile.presentation.EditProfileViewModel
+import com.class1c.smilecare.features.profile.editprofile.presentation.EditProfileScreen
+import com.class1c.smilecare.features.profile.presentation.ProfileEvent
 import com.class1c.smilecare.features.profile.presentation.ProfileScreen
+import com.class1c.smilecare.features.profile.presentation.ProfileViewModel
 import com.class1c.smilecare.features.schedule.presentation.ScheduleScreen
-import com.class1c.smilecare.features.services.presentation.DeleteServiceScreen
-import com.class1c.smilecare.features.services.presentation.ServiceDetailScreen
+import com.class1c.smilecare.features.schedule.presentation.ScheduleViewModel
+import com.class1c.smilecare.features.services.servicedetail.presentation.ServiceDetailScreen
+import com.class1c.smilecare.features.services.servicedetail.presentation.ServiceDetailViewModel
 import com.class1c.smilecare.features.services.servicesformscreen.presentation.ServiceFormScreen
 import com.class1c.smilecare.features.servicesscreen.presentation.ServicesScreen
 import com.class1c.smilecare.features.services.servicesformscreen.presentation.ServiceFormViewModel
 import com.class1c.smilecare.features.servicesscreen.presentation.ServicesScreenViewModel
 import com.class1c.smilecare.features.staff.presentation.DeleteStaffAccountScreen
-import com.class1c.smilecare.features.staff.presentation.StaffAccountDetailScreen
+import com.class1c.smilecare.features.staff.presentation.DeleteStaffAccountViewModel
+import com.class1c.smilecare.features.staff.presentation.UserAccountDetailsScreen
 import com.class1c.smilecare.features.staff.accountformscreen.presentation.StaffAccountFormScreen
 import com.class1c.smilecare.features.staff.accountformscreen.presentation.StaffAccountFormViewModel
-import com.class1c.smilecare.features.staff.presentation.StaffAccountsScreen
+import com.class1c.smilecare.features.staff.presentation.UserAccountDetailsViewModel
+import com.class1c.smilecare.features.user.presentation.UsersViewModel
 
 /**
  * Single place where features are glued to routes. The role is supplied here
@@ -137,7 +165,11 @@ fun SmileCareNavHost(
         }
 
         composable(Route.Home.path) {
+            val viewModel: HomeViewModel = hiltViewModel()
+            val state by viewModel.uiState.collectAsStateWithLifecycle()
+
             HomeScreen(
+                state = state,
                 role = role,
                 onBookClick = {
                     navController.navigate(Route.BookAppointment.create(1))
@@ -161,13 +193,23 @@ fun SmileCareNavHost(
                 onSecondaryQuickActionClick = {
                     navigateToTab(Route.Services)
                 },
+                onChatClick = {
+                    navController.navigate(Route.Chat.path)
+                },
                 onNavigate = navigateToTab,
             )
         }
 
         composable(Route.Appointments.path) {
+            val viewModel: AppointmentsViewModel = hiltViewModel()
+            val state by viewModel.uiState.collectAsStateWithLifecycle()
+            LaunchedEffect(Unit) {
+                viewModel.refresh()
+            }
             AppointmentsScreen(
                 role = role,
+                state = state,
+                onEvent = viewModel::onEvent,
                 onAppointmentClick = { appointmentId ->
                     navController.navigate(Route.AppointmentDetail.create(appointmentId))
                 },
@@ -185,70 +227,101 @@ fun SmileCareNavHost(
         }
 
         composable(Route.AppointmentDetail.path) { backStackEntry ->
+            val viewModel: AppointmentDetailViewModel = hiltViewModel()
+            val state by viewModel.uiState.collectAsStateWithLifecycle()
+            val appointmentId = backStackEntry.arguments
+                ?.getString(Route.AppointmentDetail.ID_ARG)
+                .orEmpty()
             AppointmentDetailScreen(
                 role = role,
-                appointmentId = backStackEntry.arguments
-                    ?.getString(Route.AppointmentDetail.ID_ARG)
-                    ?: "APT-0000",
+                appointmentId = appointmentId,
+                state = state,
+                onEvent = viewModel::onEvent,
                 onBackClick = {
                     navController.popBackStack()
                 },
                 onRescheduleClick = {
-                    navController.navigate(Route.BookAppointment.create(2))
+                    navController.navigate(Route.RescheduleAppointment.create(appointmentId))
                 },
                 onCancelClick = {
-                    navController.popBackStack()
+                    navController.navigate(Route.CancelAppointment.create(appointmentId))
                 },
                 onCompleteClick = {
-                    navController.popBackStack()
+                    navController.navigate(Route.CompleteAppointment.create(appointmentId))
+                },
+                onIssueInvoiceClick = {
+                    navController.navigate(Route.IssueInvoice.create(appointmentId))
+                },
+                onViewInvoiceClick = { paymentId ->
+                    navController.navigate(Route.InvoiceDetail.create(paymentId))
                 },
             )
         }
 
-        composable(Route.BookAppointment.path) { backStackEntry ->
-            val step = backStackEntry.arguments
-                ?.getString(Route.BookAppointment.STEP_ARG)
-                ?.toIntOrNull()
-                ?: 1
+        // the step in the route is not used anymore, the ViewModel keeps the step
+        composable(Route.BookAppointment.path) {
+            val viewModel: BookAppointmentViewModel = hiltViewModel()
+            val state by viewModel.uiState.collectAsStateWithLifecycle()
             BookAppointmentScreen(
-                role = role,
-                step = step,
+                state = state,
+                onEvent = viewModel::onEvent,
                 onBackClick = {
                     navController.popBackStack()
                 },
-                onNextClick = {
-                    navController.navigate(Route.BookAppointment.create(step + 1))
+                onViewAppointmentClick = { appointmentId ->
+                    navController.navigate(Route.AppointmentDetail.create(appointmentId)) {
+                        popUpTo(Route.BookAppointment.path) { inclusive = true }
+                    }
                 },
-                onConfirmClick = {
-                    navController.navigate(Route.Appointments.path) {
-                        popUpTo(Route.Home.path)
-                        launchSingleTop = true
+                onSetReminderClick = {
+                    navController.navigate(Route.Reminders.path) {
+                        popUpTo(Route.BookAppointment.path) { inclusive = true }
                     }
                 },
             )
         }
 
-        composable(Route.CompleteAppointment.path) {
+        composable(Route.CompleteAppointment.path) { backStackEntry ->
+            val viewModel: CompleteAppointmentViewModel = hiltViewModel()
+            val state by viewModel.uiState.collectAsStateWithLifecycle()
             CompleteAppointmentScreen(
+                appointmentId = backStackEntry.arguments
+                    ?.getString(Route.CompleteAppointment.ID_ARG)
+                    .orEmpty(),
+                state = state,
+                onEvent = viewModel::onEvent,
                 onBackClick = {
                     navController.popBackStack()
                 },
-                onConfirmClick = {},
             )
         }
 
         composable(Route.FindNextAvailable.path) {
+            val viewModel: FindNextAvailableViewModel = hiltViewModel()
+            val state by viewModel.uiState.collectAsStateWithLifecycle()
             FindNextAvailableScreen(
+                state = state,
+                onEvent = viewModel::onEvent,
                 onBackClick = {
                     navController.popBackStack()
                 },
-                onFindClick = {},
-                onBookClick = {},
+                onBooked = { appointmentId ->
+                    navController.navigate(Route.AppointmentDetail.create(appointmentId)) {
+                        popUpTo(Route.FindNextAvailable.path) { inclusive = true }
+                    }
+                },
+                onServicesClick = {
+                    navigateToTab(Route.Services)
+                },
             )
         }
 
         composable(Route.Reminders.path) {
+            val viewModel: RemindersViewModel = hiltViewModel()
+            val state by viewModel.uiState.collectAsStateWithLifecycle()
             RemindersScreen(
+                state = state,
+                onEvent = viewModel::onEvent,
                 onBackClick = {
                     navController.popBackStack()
                 },
@@ -259,49 +332,71 @@ fun SmileCareNavHost(
         }
 
         composable(Route.ReminderPreview.path) {
+            val viewModel: RemindersViewModel = hiltViewModel()
+            val state by viewModel.uiState.collectAsStateWithLifecycle()
             ReminderPreviewScreen(
+                state = state,
                 onBackClick = {
                     navController.popBackStack()
                 },
-                onViewClick = {},
+                onViewClick = {
+
+               state.nextAppointment?.let {
+                        navController.navigate(Route.AppointmentDetail.create(it.appointmentID))
+                    }
+                },
             )
         }
 
         composable(Route.RescheduleAppointment.path) { backStackEntry ->
-            val appointmentId = backStackEntry.arguments
-                ?.getString(Route.RescheduleAppointment.ID_ARG)
-                ?: "APT-0000"
+            val viewModel: RescheduleAppointmentViewModel = hiltViewModel()
+            val state by viewModel.uiState.collectAsStateWithLifecycle()
             RescheduleAppointmentScreen(
+                appointmentId = backStackEntry.arguments
+                    ?.getString(Route.RescheduleAppointment.ID_ARG)
+                    .orEmpty(),
+                state = state,
+                onEvent = viewModel::onEvent,
                 onBackClick = {
                     navController.popBackStack()
                 },
-                onSaveClick = {
+                onSaved = {
                     navController.popBackStack()
                 },
             )
         }
 
         composable(Route.CancelAppointment.path) { backStackEntry ->
-            val appointmentId = backStackEntry.arguments
-                ?.getString(Route.CancelAppointment.ID_ARG)
-                ?: "APT-0000"
+            val viewModel: CancelAppointmentViewModel = hiltViewModel()
+            val state by viewModel.uiState.collectAsStateWithLifecycle()
             CancelAppointmentScreen(
-                role = role,
+                appointmentId = backStackEntry.arguments
+                    ?.getString(Route.CancelAppointment.ID_ARG)
+                    .orEmpty(),
+                state = state,
+                onEvent = viewModel::onEvent,
                 onBackClick = {
                     navController.popBackStack()
                 },
                 onKeepClick = {
                     navController.popBackStack()
                 },
-                onConfirmClick = {
+                onCancelled = {
                     navController.popBackStack()
                 },
             )
         }
 
         composable(Route.Schedule.path) {
+            val viewModel: ScheduleViewModel = hiltViewModel()
+            val state by viewModel.uiState.collectAsStateWithLifecycle()
+            LaunchedEffect(Unit) {
+                viewModel.refresh()
+            }
             ScheduleScreen(
                 role = role,
+                state = state,
+                onEvent = viewModel::onEvent,
                 onAppointmentClick = { appointmentId ->
                     navController.navigate(Route.AppointmentDetail.create(appointmentId))
                 },
@@ -310,8 +405,17 @@ fun SmileCareNavHost(
         }
 
         composable(Route.Patients.path) {
-            PatientsScreen(
+            val viewModel: UsersViewModel = hiltViewModel()
+            val state by viewModel.uiState.collectAsStateWithLifecycle()
+
+            LaunchedEffect(Unit) {
+                viewModel.refresh()
+            }
+
+            UsersScreen(
                 role = role,
+                state = state,
+                event = viewModel::onEvent,
                 onPatientClick = { patientId ->
                     navController.navigate(Route.PatientDetail.create(patientId))
                 },
@@ -338,13 +442,123 @@ fun SmileCareNavHost(
             )
         }
 
+        composable(Route.Chat.path) {
+            val viewModel: ChatViewModel = hiltViewModel()
+            val state by viewModel.uiState.collectAsStateWithLifecycle()
+
+            ChatScreen(
+                state = state,
+                event = viewModel::onEvent,
+                onServiceClick = { serviceId ->
+                    navController.navigate(Route.ServiceDetail.create(serviceId))
+                },
+                onBackClick = {
+                    navController.popBackStack()
+                },
+            )
+        }
+
         composable(Route.Payments.path) {
+            val viewModel: PaymentsViewModel = hiltViewModel()
+            val state by viewModel.uiState.collectAsStateWithLifecycle()
+
+            LaunchedEffect(Unit) {
+                viewModel.refresh()
+            }
+
             PaymentsScreen(
                 role = role,
-                onPayClick = {},
-                onInvoiceClick = { invoiceId -> },
-                onFilterClick = {},
+                state = state,
+                onEvent = viewModel::onEvent,
+                onInvoiceClick = { paymentId ->
+                    navController.navigate(Route.InvoiceDetail.create(paymentId))
+                },
+                onMyTicketsClick = {
+                    navController.navigate(Route.MyLuckyTickets.path)
+                },
                 onNavigate = navigateToTab,
+            )
+        }
+
+        composable(Route.MyLuckyTickets.path) {
+            val viewModel: MyTicketsViewModel = hiltViewModel()
+            val state by viewModel.uiState.collectAsStateWithLifecycle()
+
+            LaunchedEffect(Unit) {
+                viewModel.refresh()
+            }
+
+            MyTicketsScreen(
+                state = state,
+                onEvent = viewModel::onEvent,
+                onBackClick = {
+                    navController.popBackStack()
+                },
+            )
+        }
+
+        composable(Route.IssueInvoice.path) { backStackEntry ->
+            val viewModel: IssueInvoiceViewModel = hiltViewModel()
+            val state by viewModel.uiState.collectAsStateWithLifecycle()
+            IssueInvoiceScreen(
+                appointmentId = backStackEntry.arguments
+                    ?.getString(Route.IssueInvoice.ID_ARG)
+                    .orEmpty(),
+                state = state,
+                onEvent = viewModel::onEvent,
+                onBackClick = {
+                    navController.popBackStack()
+                },
+                // replace this screen with the new invoice, so back goes to the appointment
+                onIssued = { paymentId ->
+                    navController.navigate(Route.InvoiceDetail.create(paymentId)) {
+                        popUpTo(Route.IssueInvoice.path) { inclusive = true }
+                    }
+                },
+                onViewInvoiceClick = { paymentId ->
+                    navController.navigate(Route.InvoiceDetail.create(paymentId)) {
+                        popUpTo(Route.IssueInvoice.path) { inclusive = true }
+                    }
+                },
+            )
+        }
+
+        composable(Route.InvoiceDetail.path) { backStackEntry ->
+            val viewModel: InvoiceDetailViewModel = hiltViewModel()
+            val state by viewModel.uiState.collectAsStateWithLifecycle()
+            val paymentId = backStackEntry.arguments
+                ?.getString(Route.InvoiceDetail.ID_ARG)
+                .orEmpty()
+            InvoiceDetailScreen(
+                role = role,
+                paymentId = paymentId,
+                state = state,
+                onEvent = viewModel::onEvent,
+                onBackClick = {
+                    navController.popBackStack()
+                },
+                onPayByCardClick = {
+                    navController.navigate(Route.PayInvoice.create(paymentId))
+                },
+            )
+        }
+
+        composable(Route.PayInvoice.path) { backStackEntry ->
+            val viewModel: PayInvoiceViewModel = hiltViewModel()
+            val state by viewModel.uiState.collectAsStateWithLifecycle()
+            PayInvoiceScreen(
+                paymentId = backStackEntry.arguments
+                    ?.getString(Route.PayInvoice.ID_ARG)
+                    .orEmpty(),
+                state = state,
+                onEvent = viewModel::onEvent,
+                onBackClick = {
+                    navController.popBackStack()
+                },
+                // back to the invoice, which reloads and now shows the receipt
+                onDoneClick = {
+                    navController.popBackStack()
+                },
             )
         }
 
@@ -352,21 +566,30 @@ fun SmileCareNavHost(
             val viewModel: ServicesScreenViewModel = hiltViewModel()
             val state by viewModel.uiState.collectAsStateWithLifecycle()
 
+            LaunchedEffect(Unit) {
+                viewModel.refresh()
+            }
+
             ServicesScreen(
                 state = state,
+                event = viewModel::onEvent,
                 role = role,
                 onServiceClick = { serviceId ->
                     navController.navigate(Route.ServiceDetail.create(serviceId))
                 },
                 onAddServiceClick = {
-                    navController.navigate(Route.ServiceDetail.create("new"))
+                    navController.navigate(Route.ServiceForm.create("new"))
                 },
                 onNavigate = navigateToTab,
             )
         }
 
         composable(Route.ServiceDetail.path) {
+            val viewModel: ServiceDetailViewModel = hiltViewModel()
+            val state by viewModel.uiState.collectAsStateWithLifecycle()
+
             ServiceDetailScreen(
+                state = state,
                 role = role,
                 onBackClick = {
                     navController.popBackStack()
@@ -375,13 +598,14 @@ fun SmileCareNavHost(
                     navController.navigate(Route.BookAppointment.create(1))
                 },
                 onEditClick = {
-                    navController.navigate(Route.ServiceForm.create("new"))
+                    navController.navigate(Route.ServiceForm.create(state.serviceId))
                 },
-                onToggleActiveClick = {},
-                onDeleteClick = {
-                    navController.navigate(Route.DeleteService.create("new"))
-                },
+                onEvent = viewModel::onEvent,
             )
+
+            LaunchedEffect(state.deleted) {
+                if (state.deleted) navController.popBackStack()
+            }
         }
 
         composable(Route.ServiceForm.path) { backStackEntry ->
@@ -390,6 +614,10 @@ fun SmileCareNavHost(
             val serviceId = backStackEntry.arguments
                 ?.getString(Route.ServiceForm.ID_ARG)
                 ?: "new"
+
+            LaunchedEffect(state.saved) {
+                if (state.saved) navController.popBackStack()
+            }
             ServiceFormScreen(
                 state = state,
                 onEvent = viewModel::onEvent,
@@ -397,56 +625,49 @@ fun SmileCareNavHost(
                 onBackClick = {
                     navController.popBackStack()
                 },
-                onSaveClick = {
-                    navController.popBackStack()
-                },
-            )
-        }
-
-        composable(Route.DeleteService.path) { backStackEntry ->
-            val serviceId = backStackEntry.arguments
-                ?.getString(Route.DeleteService.ID_ARG)
-                ?: "new"
-            DeleteServiceScreen(
-                onBackClick = {
-                    navController.popBackStack()
-                },
-                onKeepClick = {
-                    navController.popBackStack()
-                },
-                onDeactivateClick = {},
-                onDeleteClick = {
-                    navController.popBackStack()
-                },
             )
         }
 
         composable(Route.StaffAccounts.path) {
-            StaffAccountsScreen(
-                onAccountClick = { staffId ->
-                    navController.navigate(Route.StaffAccountDetail.create(staffId))
+            val viewModel: UsersViewModel = hiltViewModel()
+            val state by viewModel.uiState.collectAsStateWithLifecycle()
+
+            LaunchedEffect(Unit) {
+                viewModel.refresh()
+            }
+
+            UsersScreen(
+                role = role,
+                state = state,
+                event = viewModel::onEvent,
+                onPatientClick = { userId ->
+                    navController.navigate(Route.UserAccountDetails.create(userId))
                 },
-                onAddClick = {
+                onAddStaffClick = {
                     navController.navigate(Route.StaffAccountForm.create("new"))
                 },
                 onNavigate = navigateToTab,
             )
         }
 
-        composable(Route.StaffAccountDetail.path) { backStackEntry ->
-            val staffId = backStackEntry.arguments
-                ?.getString(Route.StaffAccountDetail.ID_ARG)
-                ?: "staff-1"
-            StaffAccountDetailScreen(
-                staffId = staffId,
+        composable(Route.UserAccountDetails.path) {
+            val viewModel: UserAccountDetailsViewModel = hiltViewModel()
+            val state by viewModel.uiState.collectAsStateWithLifecycle()
+
+            LaunchedEffect(Unit) {
+                viewModel.refresh()
+            }
+
+            UserAccountDetailsScreen(
+                state = state,
                 onBackClick = {
                     navController.popBackStack()
                 },
                 onEditClick = {
-                    navController.navigate(Route.StaffAccountForm.create(staffId))
+                    navController.navigate(Route.StaffAccountForm.create(state.userId))
                 },
                 onDeleteClick = {
-                    navController.navigate(Route.DeleteStaffAccount.create(staffId))
+                    navController.navigate(Route.DeleteStaffAccount.create(state.userId))
                 },
             )
         }
@@ -457,6 +678,11 @@ fun SmileCareNavHost(
             val staffId = backStackEntry.arguments
                 ?.getString(Route.StaffAccountForm.ID_ARG)
                 ?: "new"
+
+            LaunchedEffect(state.isRegistered) {
+                if (state.isRegistered) navController.popBackStack()
+            }
+
             StaffAccountFormScreen(
                 state = state,
                 onEvent = viewModel::onEvent,
@@ -467,21 +693,23 @@ fun SmileCareNavHost(
             )
         }
 
-        composable(Route.DeleteStaffAccount.path) { backStackEntry ->
-            val staffId = backStackEntry.arguments
-                ?.getString(Route.DeleteStaffAccount.ID_ARG)
-                ?: "staff-1"
+        composable(Route.DeleteStaffAccount.path) {
+            val viewModel: DeleteStaffAccountViewModel = hiltViewModel()
+            val state by viewModel.uiState.collectAsStateWithLifecycle()
+
             DeleteStaffAccountScreen(
+                state = state,
+                onEvent = viewModel::onEvent,
                 onBackClick = {
                     navController.popBackStack()
                 },
-                onCancelClick = {
-                    navController.popBackStack()
-                },
-                onDeleteClick = {
-                    navController.popBackStack()
-                },
             )
+
+            LaunchedEffect(state.deleted) {
+                if (state.deleted) {
+                    navController.popBackStack(Route.StaffAccounts.path, inclusive = false)
+                }
+            }
         }
 
         composable(Route.Inventory.path) {
@@ -640,8 +868,17 @@ fun SmileCareNavHost(
         }
 
         composable(Route.LuckyDraw.path) {
+            val viewModel: LuckyDrawViewModel = hiltViewModel()
+            val state by viewModel.uiState.collectAsStateWithLifecycle()
+
+            LaunchedEffect(Unit) {
+                viewModel.refresh()
+            }
+
             LuckyDrawScreen(
-                onManageClick = {
+                state = state,
+                onEvent = viewModel::onEvent,
+                onBackClick = {
                     navController.popBackStack()
                 },
                 onNavigate = navigateToTab,
@@ -649,50 +886,67 @@ fun SmileCareNavHost(
         }
 
         composable(Route.Profile.path) {
+            val viewModel: ProfileViewModel = hiltViewModel()
+            val state by viewModel.uiState.collectAsStateWithLifecycle()
             ProfileScreen(
-                role = role,
+                state = state,
+                onEvent = viewModel::onEvent,
                 onEditProfileClick = {
-                    navController.navigate(Route.EditProfile.path)
+                    navController.navigate(Route.EditProfile.create(state.user?.id.orEmpty()))
                 },
-                onChangePasswordClick = {},
-                onDeleteAccountClick = {},
-                onConfirmDeleteClick = {},
+                onChangePasswordClick = {
+                    navController.navigate(Route.ChangePassword.path)
+                },
                 onLogoutClick = {
+                    viewModel.onEvent(ProfileEvent.LogOut)
                     navController.navigate(Route.Login.path) {
                         popUpTo(navController.graph.id) { inclusive = true }
                     }
                 },
                 onNavigate = navigateToTab,
             )
-        }
 
-        composable(Route.EditProfile.path) {
-            EditProfileScreen(
-                role = role,
-                onBackClick = {
-                    navController.popBackStack()
-                },
-                onSaveClick = {
-                    navController.popBackStack()
-                },
-            )
-        }
-
-        composable(Route.DeleteAccount.path) {
-            DeleteAccountScreen(
-                role = role,
-                onBackClick = {
-                    navController.popBackStack()
-                },
-                onCancelClick = {
-                    navController.popBackStack()
-                },
-                onDeleteClick = {
+            LaunchedEffect(state.deleted) {
+                if (state.deleted) {
                     navController.navigate(Route.Login.path) {
                         popUpTo(navController.graph.id) { inclusive = true }
                     }
+                }
+            }
+        }
+
+        composable(Route.EditProfile.path) {
+            val viewModel: EditProfileViewModel = hiltViewModel()
+            val state by viewModel.uiState.collectAsStateWithLifecycle()
+
+            EditProfileScreen(
+                state = state,
+                event = viewModel::onEvent,
+                onBackClick = {
+                    navController.popBackStack()
                 },
             )
+
+            LaunchedEffect(state.saved) {
+                if (state.saved) navController.popBackStack()
+            }
+        }
+
+        composable(Route.ChangePassword.path) {
+            val viewModel: ChangePasswordViewModel = hiltViewModel()
+            val state by viewModel.uiState.collectAsStateWithLifecycle()
+
+            ChangePasswordScreen(
+                state = state,
+                onEvent = viewModel::onEvent,
+                onBackClick = {
+                    navController.popBackStack()
+                },
+            )
+
+            LaunchedEffect(state.saved) {
+                if (state.saved) navController.popBackStack()
+            }
         }
     }
 }

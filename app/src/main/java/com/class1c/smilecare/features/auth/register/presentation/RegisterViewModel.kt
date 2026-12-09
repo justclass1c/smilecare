@@ -1,6 +1,5 @@
 package com.class1c.smilecare.features.auth.register.presentation
 
-import android.util.Patterns
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.class1c.smilecare.domain.model.user.Dentist
@@ -8,6 +7,17 @@ import com.class1c.smilecare.domain.model.user.Patient
 import com.class1c.smilecare.domain.model.user.User
 import com.class1c.smilecare.domain.model.user.UserRole
 import com.class1c.smilecare.domain.repository.UserRepository
+import com.class1c.smilecare.util.validateAllergies
+import com.class1c.smilecare.util.validateConfirmPassword
+import com.class1c.smilecare.util.validateDateOfBirth
+import com.class1c.smilecare.util.validateEmail
+import com.class1c.smilecare.util.validateGender
+import com.class1c.smilecare.util.validateMedicalNotes
+import com.class1c.smilecare.util.validateName
+import com.class1c.smilecare.util.validateNric
+import com.class1c.smilecare.util.validatePassword
+import com.class1c.smilecare.util.validatePhoneNo
+import com.class1c.smilecare.util.validateSpecialization
 import dagger.hilt.android.lifecycle.HiltViewModel
 import io.github.jan.supabase.SupabaseClient
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -109,71 +119,5 @@ class RegisterViewModel @Inject constructor(
     // Stubs: every body returns null = "no error" for now. Replace each body with real rules.
     // Convention: return a short user-facing message when invalid, null when valid.
 
-    // common fields
-    // TODO: add length checks depending on supabase field length
-    private fun validateName(fullName: String): String? {
-        if (fullName.isEmpty()) return "Name cannot be empty."
-        else if (fullName.length > 50) return "Name cannot be longer than 50 characters."
-        return null
-    }
-    private fun validateDateOfBirth(dateOfBirth: String): String? {
-        val dateOfBirthFormat = Regex("""^(?:(?:0[1-9]|[12]\d|3[01])/(?:0[13578]|1[02])|(?:0[1-9]|[12]\d|30)/(?:0[469]|11)|(?:0[1-9]|1\d|2[0-8])/02)/\d{4}$|^(?:29/02/(?:[02468][048]|[13579][26]))$""")
-        if (dateOfBirth.isEmpty()) return "Date of Birth cannot be empty."
-        else if (dateOfBirth.matches(dateOfBirthFormat)) return null
-        else return "Invalid date. Apply the format. Example: 24/12/2000"
-    }
-    private fun validateGender(genderIndex: Int): String? {
-        return null
-    }
-    private fun validateNric(nric: String): String? {
-        val nricFormat = Regex("""^\d{2}(0[1-9]|1[0-2])(0[1-9]|[12]\d|3[01])-\d{2}-\d{4}$""")
-        // TODO: add duplicate check
-        if (nric.isEmpty()) return "NRIC cannot be empty."
-        else if (nric.matches(nricFormat)) return null
-        else return "Invalid NRIC. Apply the format. Example: 950321-12-0011"
-    }
-    private fun validateEmail(email: String): String? {
-        val emailFormat = Patterns.EMAIL_ADDRESS//Regex("""^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,6}$""")
-        // TODO: add duplicate check
-        if (email.isEmpty()) return "Email cannot be empty."
-        else if (emailFormat.matcher(email).matches()) return null
-        else return "Invalid Email."
-    }
-    private fun validatePhoneNo(phoneNo: String): String? {
-        // TODO: phone number format should be 012-345 6789
-        val phoneNoFormat = Regex("""^01\d-\d{7,8}$""")
-        // TODO: add duplicate check
-        if (phoneNo.isEmpty()) return "Phone number cannot be empty."
-        else if (phoneNo.matches(phoneNoFormat)) return null
-        else return "Invalid phone number."
-    }
-    private fun validatePassword(password: String): String? {
-        val passwordFormat = Regex("""^(?=.*[0-9])(?=.*[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]).{8,}$""")
-        if (password.isEmpty()) return "Password must not be empty."
-        else if (password.matches(passwordFormat)) return null
-        else return "Invalid password."
-    }
-    private fun validateConfirmPassword(password: String, confirmPassword: String): String? {
-        if (password == confirmPassword) return null
-        return "Passwords do not match."
-    }
-
-    // role-exclusive fields (invoked from RegisterAccount's validateAll step, not from blur)
-    // den
-    private fun validateSpecialization(specialization: String): String? {
-        if (specialization.isEmpty()) return "Specify specialization."
-        else if (specialization.length > 50) return "Cannot be longer than 50 characters."
-        return null
-    }
-
-    private fun validateAllergies(allergies: String): String? {
-        if (allergies.length > 50) return "Cannot be longer than 50 characters."
-        return null
-    }
-
-    private fun validateMedicalNotes(medicalNotes: String): String? {
-        if (medicalNotes.length > 50) return "Cannot be longer than 50 characters."
-        return null
-    }
-
+    // role-exclusive fields use the shared helpers in util/Validation.kt
 }
