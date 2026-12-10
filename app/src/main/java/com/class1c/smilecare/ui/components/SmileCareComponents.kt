@@ -51,6 +51,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationBarItemDefaults
+import androidx.compose.material3.NavigationRail
+import androidx.compose.material3.NavigationRailItem
+import androidx.compose.material3.NavigationRailItemDefaults
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
@@ -75,6 +78,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
@@ -128,24 +132,11 @@ fun SmileScreen(
     topBarActions: @Composable () -> Unit = {},
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    Scaffold(
-        containerColor = MaterialTheme.colorScheme.background,
-        topBar = {
-            if (title != null || onBackClick != null) {
-                SmileTopBar(title = title.orEmpty(), onBackClick = onBackClick, actions = topBarActions)
-            }
-        },
-        bottomBar = {
-            if (showBottomBar && role != null && currentRoute != null) {
-                SmileBottomBar(
-                    role = role,
-                    currentRoute = currentRoute,
-                    onNavigate = onNavigate,
-                )
-            }
-        },
-        floatingActionButton = floatingActionButton,
-    ) { innerPadding ->
+    val configuration = LocalConfiguration.current
+    val isLandscape = configuration.screenWidthDp > configuration.screenHeightDp
+    val showNav = showBottomBar && role != null && currentRoute != null
+
+    val body: @Composable (androidx.compose.foundation.layout.PaddingValues) -> Unit = { innerPadding ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -155,6 +146,43 @@ fun SmileScreen(
                 .imePadding(),
             verticalArrangement = Arrangement.spacedBy(16.dp),
             content = content,
+        )
+    }
+
+    if (showNav && isLandscape) {
+        Row(modifier = Modifier.fillMaxSize()) {
+            SmileNavigationRail(role!!, currentRoute!!, onNavigate)
+            Scaffold(
+                modifier = Modifier.weight(1f),
+                containerColor = MaterialTheme.colorScheme.background,
+                topBar = {
+                    if (title != null || onBackClick != null) {
+                        SmileTopBar(title = title.orEmpty(), onBackClick = onBackClick, actions = topBarActions)
+                    }
+                },
+                floatingActionButton = floatingActionButton,
+                content = body,
+            )
+        }
+    } else {
+        Scaffold(
+            containerColor = MaterialTheme.colorScheme.background,
+            topBar = {
+                if (title != null || onBackClick != null) {
+                    SmileTopBar(title = title.orEmpty(), onBackClick = onBackClick, actions = topBarActions)
+                }
+            },
+            bottomBar = {
+                if (showNav) {
+                    SmileBottomBar(
+                        role = role!!,
+                        currentRoute = currentRoute!!,
+                        onNavigate = onNavigate,
+                    )
+                }
+            },
+            floatingActionButton = floatingActionButton,
+            content = body,
         )
     }
 }
@@ -251,6 +279,44 @@ private fun SmileBottomBar(
                     )
                 },
                 colors = NavigationBarItemDefaults.colors(
+                    selectedIconColor = MaterialTheme.colorScheme.primary,
+                    selectedTextColor = MaterialTheme.colorScheme.primary,
+                    indicatorColor = MaterialTheme.colorScheme.primaryContainer,
+                    unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                    unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                ),
+            )
+        }
+    }
+}
+
+@Composable
+private fun SmileNavigationRail(
+    role: UserRole,
+    currentRoute: Route,
+    onNavigate: (Route) -> Unit,
+) {
+    NavigationRail(
+        containerColor = MaterialTheme.colorScheme.surface,
+    ) {
+        bottomNavItems(role).forEach { item ->
+            NavigationRailItem(
+                selected = item.route.path == currentRoute.path,
+                onClick = { onNavigate(item.route) },
+                icon = {
+                    Icon(
+                        imageVector = item.icon,
+                        contentDescription = item.label,
+                    )
+                },
+                label = {
+                    Text(
+                        text = item.label,
+                        style = MaterialTheme.typography.labelSmall,
+                        maxLines = 1,
+                    )
+                },
+                colors = NavigationRailItemDefaults.colors(
                     selectedIconColor = MaterialTheme.colorScheme.primary,
                     selectedTextColor = MaterialTheme.colorScheme.primary,
                     indicatorColor = MaterialTheme.colorScheme.primaryContainer,

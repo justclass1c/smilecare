@@ -759,6 +759,10 @@ fun SmileCareNavHost(
                 items = state.items,
                 isLoading = state.isLoading,
                 errorMessage = state.errorMessage,
+                showAssistance = state.showAssistance,
+                advice = state.advice,
+                isAdviceLoading = state.isAdviceLoading,
+                adviceErrorMessage = state.adviceErrorMessage,
                 onItemClick = { itemName ->
                     navController.navigate(Route.InventoryDetail.create(itemName))
                 },
@@ -766,6 +770,9 @@ fun SmileCareNavHost(
                     navController.navigate(Route.ItemForm.create())
                 },
                 onRetryClick = viewModel::refresh,
+                onAssistanceClick = viewModel::openAssistance,
+                onDismissAssistance = viewModel::dismissAssistance,
+                onRetryAdvice = viewModel::retryAdvice,
                 onBackClick = {
                     navigateToTab(Route.ManageClinic)
                 },
