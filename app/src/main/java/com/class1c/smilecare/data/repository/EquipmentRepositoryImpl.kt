@@ -121,6 +121,14 @@ class EquipmentRepositoryImpl @Inject constructor(
         updateEquipmentStatus(equipmentName, STATUS_OPERATIONAL)
     }
 
+    override suspend fun deleteEquipment(equipmentName: String) {
+        supabase.from(TABLE).delete {
+            filter {
+                eq("EquipmentName", equipmentName)
+            }
+        }
+    }
+
     private companion object {
         const val TABLE = "Equipment"
     }

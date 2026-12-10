@@ -68,9 +68,11 @@ class EquipmentDetailViewModel @Inject constructor(
     fun onEvent(event: EquipmentDetailEvent) = when (event) {
         is EquipmentDetailEvent.UpdateMaintenanceDate ->
             updateMaintenanceDate(event.maintenanceDate)
-
         EquipmentDetailEvent.StartMaintenance -> startMaintenance()
         EquipmentDetailEvent.CompleteMaintenance -> completeMaintenance()
+        EquipmentDetailEvent.RequestDelete -> _uiState.update { it.copy(showDeleteDialog = true) }
+        EquipmentDetailEvent.DismissDelete -> _uiState.update { it.copy(showDeleteDialog = false) }
+        EquipmentDetailEvent.ConfirmDelete -> deleteEquipment()
         EquipmentDetailEvent.Reload -> load(_uiState.value.equipmentName)
     }
 
@@ -128,6 +130,27 @@ class EquipmentDetailViewModel @Inject constructor(
                     it.copy(
                         isSaving = false,
                         errorMessage = error.message ?: "Could not complete maintenance.",
+                    )
+                }
+            }
+        }
+    }
+
+    private fun deleteEquipment() {
+        val state = _uiState.value
+        viewModelScope.launch {
+            _uiState.update {
+                it.copy(isSaving = true, showDeleteDialog = false, errorMessage = null)
+            }
+            runCatching {
+                equipmentRepository.deleteEquipment(state.equipmentName)
+            }.onSuccess {
+                _uiState.update { it.copy(isSaving = false, isDeleted = true) }
+            }.onFailure { error ->
+                _uiState.update {
+                    it.copy(
+                        isSaving = false,
+                        errorMessage = error.message ?: "Could not delete this asset.",
                     )
                 }
             }

@@ -9,5 +9,7 @@ data class EquipmentDetailUIState(
     val status: String = STATUS_OPERATIONAL,
     val isLoading: Boolean = false,
     val isSaving: Boolean = false,
+    val showDeleteDialog: Boolean = false,
+    val isDeleted: Boolean = false,
     val errorMessage: String? = null,
 )

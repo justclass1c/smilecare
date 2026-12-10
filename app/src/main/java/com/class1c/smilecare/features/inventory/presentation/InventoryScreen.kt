@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Inventory2
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExtendedFloatingActionButton
@@ -21,6 +22,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.class1c.smilecare.domain.model.Item
+import com.class1c.smilecare.domain.model.RestockAdvice
 import com.class1c.smilecare.domain.model.user.UserRole
 import com.class1c.smilecare.navigation.Route
 import com.class1c.smilecare.ui.components.EmptyState
@@ -45,9 +47,16 @@ fun InventoryScreen(
     items: List<Item> = emptyList(),
     isLoading: Boolean = false,
     errorMessage: String? = null,
+    showAssistance: Boolean = false,
+    advice: RestockAdvice? = null,
+    isAdviceLoading: Boolean = false,
+    adviceErrorMessage: String? = null,
     onItemClick: (String) -> Unit = {},
     onAddClick: () -> Unit = {},
     onRetryClick: () -> Unit = {},
+    onAssistanceClick: () -> Unit = {},
+    onDismissAssistance: () -> Unit = {},
+    onRetryAdvice: () -> Unit = {},
     onBackClick: () -> Unit = {},
     onNavigate: (Route) -> Unit = {},
 ) {
@@ -73,6 +82,13 @@ fun InventoryScreen(
         title = "Inventory",
         onBackClick = onBackClick,
         onNavigate = onNavigate,
+        topBarActions = {
+            TextAction(
+                text = "Assistance",
+                onClick = onAssistanceClick,
+                icon = Icons.Filled.AutoAwesome,
+            )
+        },
         floatingActionButton = {
             ExtendedFloatingActionButton(
                 onClick = onAddClick,
@@ -175,6 +191,16 @@ fun InventoryScreen(
 
         NoticeCard(
             text = "Stock levels are estimates. Update quantities after each treatment.",
+        )
+    }
+
+    if (showAssistance) {
+        InventoryAssistanceDialog(
+            isLoading = isAdviceLoading,
+            advice = advice,
+            errorMessage = adviceErrorMessage,
+            onRetryClick = onRetryAdvice,
+            onDismissClick = onDismissAssistance,
         )
     }
 }

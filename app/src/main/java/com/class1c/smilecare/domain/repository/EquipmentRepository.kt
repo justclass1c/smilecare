@@ -19,4 +19,7 @@ interface EquipmentRepository {
 
     /** Ends maintenance and schedules the next check a month from today. */
     suspend fun completeEquipmentMaintenance(equipmentName: String)
+
+    /** Deletes the asset from the Equipment table. */
+    suspend fun deleteEquipment(equipmentName: String)
 }

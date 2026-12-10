@@ -2,7 +2,9 @@ package com.class1c.smilecare.data.repository
 
 import com.class1c.smilecare.data.remote.row.InventoryInsertRow
 import com.class1c.smilecare.data.remote.row.InventoryRow
+import com.class1c.smilecare.data.remote.row.ItemUsageSummaryRow
 import com.class1c.smilecare.domain.model.Item
+import com.class1c.smilecare.domain.model.ItemUsageSummary
 import com.class1c.smilecare.domain.model.formatInventoryId
 import com.class1c.smilecare.domain.repository.ItemRepository
 import io.github.jan.supabase.SupabaseClient
@@ -35,6 +37,21 @@ class InventoryRepositoryImpl @Inject constructor(
                     price = row.unitPrice / 100f,
                 )
             }
+    }
+
+    override suspend fun listUsageSince(sinceIso: String): List<ItemUsageSummary> {
+        return supabase.from(ITEM_USAGE_TABLE).select {
+            filter { gte("used_at", sinceIso) }
+        }.decodeList<ItemUsageSummaryRow>()
+            .groupBy { it.itemName.trim() }
+            .map { (itemName, rows) ->
+                ItemUsageSummary(
+                    itemName = itemName,
+                    usedQuantity = rows.sumOf { it.quantity },
+                )
+            }
+            .filter { it.itemName.isNotBlank() && it.usedQuantity > 0 }
+            .sortedBy { it.itemName.lowercase() }
     }
 
     override suspend fun insertItem(item: Item) {
@@ -82,5 +99,6 @@ class InventoryRepositoryImpl @Inject constructor(
 
     private companion object {
         const val TABLE = "Inventory"
+        const val ITEM_USAGE_TABLE = "item_usage"
     }
 }

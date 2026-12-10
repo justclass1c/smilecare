@@ -7,6 +7,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Build
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
@@ -34,6 +35,7 @@ import com.class1c.smilecare.ui.components.NoticeCard
 import com.class1c.smilecare.ui.components.OutlineButton
 import com.class1c.smilecare.ui.components.PrimaryButton
 import com.class1c.smilecare.ui.components.SectionTitle
+import com.class1c.smilecare.ui.components.SmileAlertDialog
 import com.class1c.smilecare.ui.components.SmileCard
 import com.class1c.smilecare.ui.components.SmileScreen
 import com.class1c.smilecare.ui.components.StatusPill
@@ -64,6 +66,9 @@ fun EquipmentDetailScreen(
     }
     LaunchedEffect(state.isLoading) {
         if (!state.isLoading) showDatePicker = false
+    }
+    LaunchedEffect(state.isDeleted) {
+        if (state.isDeleted) onFinished()
     }
 
     SmileScreen(
@@ -168,7 +173,27 @@ fun EquipmentDetailScreen(
                     leadingIcon = Icons.Filled.CalendarMonth,
                 )
             }
+
+            OutlineButton(
+                text = "Delete asset",
+                onClick = { onEvent(EquipmentDetailEvent.RequestDelete) },
+                leadingIcon = Icons.Filled.Delete,
+            )
         }
+    }
+
+
+    if (state.showDeleteDialog) {
+        SmileAlertDialog(
+            title = "Delete this asset?",
+            message = "\"${state.equipmentName}\" will be removed from the equipment " +
+                "register. This cannot be undone.",
+            confirmLabel = "Delete",
+            onConfirmClick = { onEvent(EquipmentDetailEvent.ConfirmDelete) },
+            dismissLabel = "Cancel",
+            onDismissClick = { onEvent(EquipmentDetailEvent.DismissDelete) },
+            tone = StatusTone.DANGER,
+        )
     }
 
     if (showDatePicker) {

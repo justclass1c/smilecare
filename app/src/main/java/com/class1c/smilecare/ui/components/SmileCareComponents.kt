@@ -125,13 +125,14 @@ fun SmileScreen(
     onNavigate: (Route) -> Unit = {},
     showBottomBar: Boolean = role != null && currentRoute != null,
     floatingActionButton: @Composable () -> Unit = {},
+    topBarActions: @Composable () -> Unit = {},
     content: @Composable ColumnScope.() -> Unit,
 ) {
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             if (title != null || onBackClick != null) {
-                SmileTopBar(title = title.orEmpty(), onBackClick = onBackClick)
+                SmileTopBar(title = title.orEmpty(), onBackClick = onBackClick, actions = topBarActions)
             }
         },
         bottomBar = {
@@ -160,7 +161,7 @@ fun SmileScreen(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun SmileTopBar(title: String, onBackClick: (() -> Unit)?) {
+private fun SmileTopBar(title: String, onBackClick: (() -> Unit)?, actions: @Composable () -> Unit = {}) {
     TopAppBar(
         title = {
             Text(
@@ -171,6 +172,7 @@ private fun SmileTopBar(title: String, onBackClick: (() -> Unit)?) {
                 overflow = TextOverflow.Ellipsis,
             )
         },
+        actions = { actions() },
         navigationIcon = {
             if (onBackClick != null) {
                 IconButton(onClick = onBackClick) {
