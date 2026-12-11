@@ -128,17 +128,14 @@ class ServiceFormViewModel @Inject constructor(
         return null
     }
 
-    // TODO: entering more than one decimal point is not showing error
     private fun validateServicePrice(price: String): String? {
-        if (price.isEmpty()) return "Price cannot be empty."
-        else price.toFloatOrNull()?.let {
-            if (it >= 10000.00) return "Price cannot be more than RM9999.99."
-            else if (it < 10.00) return "Price cannot be less than RM10."
-        }
+        if (price.isBlank()) return "Price cannot be empty."
+        val amount = price.trim().toFloatOrNull() ?: return "Price must be a number."
+        if (amount >= 10000.00) return "Price cannot be more than RM9999.99."
+        else if (amount < 10.00) return "Price cannot be less than RM10."
         return null
     }
 
-    // TODO: entering more than one decimal point is not showing error
     private fun validateServiceDuration(duration: String): String? {
         if (duration.isBlank()) return "Duration cannot be empty."
         val text = duration.trim()

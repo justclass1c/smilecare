@@ -74,7 +74,7 @@ fun HomeScreen(
         },
     ) {
         HomeGreeting(
-            username = state.user?.name ?: "Guest", // TODO: truncate
+            username = state.user?.name ?: "Guest",
             date = state.date,
             role = role,
             onNotificationsClick = onNotificationsClick,

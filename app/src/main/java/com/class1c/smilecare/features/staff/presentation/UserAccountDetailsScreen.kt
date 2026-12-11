@@ -1,6 +1,7 @@
 package com.class1c.smilecare.features.staff.presentation
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -45,12 +46,14 @@ fun UserAccountDetailsScreen(
             NoticeCard(text = error, tone = StatusTone.DANGER)
         }
 
-        if (state.isLoading) { // TODO: center
-            Text(
-                text = "Loading account…",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+        if (state.isLoading) {
+            Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                Text(
+                    text = "Loading account…",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
         }
 
         state.user?.let { user ->

@@ -262,7 +262,7 @@ fun StaffAccountFormScreen(
 
         if (!isEditing) {
             state.successMessage?.let { message ->
-                AlertDialog( // TODO: Design to match
+                AlertDialog(
                     onDismissRequest = { onEvent(StaffAccountFormEvent.DismissSuccess) },
                     title = { Text(state.successTitle) },
                     text = { Text(message) },

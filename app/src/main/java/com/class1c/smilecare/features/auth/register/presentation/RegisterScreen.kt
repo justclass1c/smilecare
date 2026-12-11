@@ -158,7 +158,7 @@ fun RegisterScreen(
                     fontWeight = FontWeight.Medium,
                 )
 
-                Text( // TODO: what is this?
+                Text(
                     text = "Optional cover details",
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -204,7 +204,6 @@ fun RegisterScreen(
             fontSize = 3.em
         )
 
-        // TODO: doesnt exit out of screen upon completion
         PrimaryButton(text = "Create account", onClick = { onEvent(RegisterEvent.RegisterAccount) })
 
         Row(

@@ -7,6 +7,5 @@ data class UserAccountDetailsUIState(
     val staffId: String = "",
     val user: User? = null,
     val isLoading: Boolean = true,
-    val accountStatus: Boolean = true, // TODO: change logic after adding soft delete
     val error: String? = null
 )

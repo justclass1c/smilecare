@@ -12,7 +12,6 @@ data class EditProfileUIState(
     val nric: String = "",
     val email: String = "",
     val phoneNo: String = "",
-    // TODO: passwords should be for authorizing changes
     val password: String = "",
     val confirmPassword: String = "",
     val role: UserRole = UserRole.PATIENT,

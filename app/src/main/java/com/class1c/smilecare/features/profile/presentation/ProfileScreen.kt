@@ -86,7 +86,7 @@ fun ProfileScreen(
                 is Patient -> {
                     DetailRow(label = "Date of birth", value = user.dateOfBirth ?: "Not logged in")
                     SmileDivider()
-                    DetailRow(label = "Gender", value = user.gender.toString()) // TODO: Write out full gender
+                    DetailRow(label = "Gender", value = if (user.gender == 'M') "Male" else "Female")
                     SmileDivider()
                     DetailRow(label = "NRIC", value = user.nric)
                     SmileDivider()

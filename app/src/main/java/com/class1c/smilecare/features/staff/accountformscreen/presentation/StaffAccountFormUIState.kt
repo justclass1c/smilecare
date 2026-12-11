@@ -13,7 +13,6 @@ data class StaffAccountFormUIState(
     val nric: String = "",
     val email: String = "",
     val phoneNo: String = "",
-    // TODO: only patients can see password and confirm password for their own profile
     val password: String = "",
     val confirmPassword: String = "",
     val roleIndex: Int = 0,
