@@ -1,5 +1,6 @@
 package com.class1c.smilecare.features.appointments.bookappointment.presentation
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.class1c.smilecare.di.UserSession
@@ -12,6 +13,7 @@ import com.class1c.smilecare.domain.model.user.Patient
 import com.class1c.smilecare.domain.repository.AppointmentRepository
 import com.class1c.smilecare.domain.repository.ServiceRepository
 import com.class1c.smilecare.domain.repository.UserRepository
+import com.class1c.smilecare.navigation.Route
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -24,11 +26,16 @@ import javax.inject.Inject
 
 @HiltViewModel
 class BookAppointmentViewModel @Inject constructor(
+    savedStateHandle: SavedStateHandle,
     private val appointmentRepository: AppointmentRepository,
     private val serviceRepository: ServiceRepository,
     private val userRepository: UserRepository,
     private val userSession: UserSession,
 ) : ViewModel() {
+
+    // set when the patient came from "Book this service", so they don't have to pick it again
+    private val startServiceId: String? = savedStateHandle.get<String>(Route.BookAppointment.SERVICE_ARG)
+        ?.takeIf { it != Route.BookAppointment.NO_SERVICE }
 
     private val _uiState = MutableStateFlow(BookAppointmentUIState())
 
@@ -100,7 +107,20 @@ class BookAppointmentViewModel @Inject constructor(
                 Triple(services, dentists, patients)
             }.onSuccess { (services, dentists, patients) ->
                 _uiState.update {
-                    it.copy(isLoading = false, services = services, dentists = dentists, patients = patients)
+                    // tick the service they came from (only if it can still be booked
+                    // and nothing is ticked yet), they can still add more
+                    val ticked = if (it.selectedServiceIds.isEmpty() && services.any { s -> s.serviceID == startServiceId }) {
+                        setOfNotNull(startServiceId)
+                    } else {
+                        it.selectedServiceIds
+                    }
+                    it.copy(
+                        isLoading = false,
+                        services = services,
+                        dentists = dentists,
+                        patients = patients,
+                        selectedServiceIds = ticked,
+                    )
                 }
             }.onFailure { error ->
                 _uiState.update {

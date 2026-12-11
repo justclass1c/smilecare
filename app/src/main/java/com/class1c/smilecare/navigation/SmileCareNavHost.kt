@@ -631,8 +631,9 @@ fun SmileCareNavHost(
                 onBackClick = {
                     navController.popBackStack()
                 },
+                // open the booking with this service already ticked
                 onBookClick = {
-                    navController.navigate(Route.BookAppointment.create(1))
+                    navController.navigate(Route.BookAppointment.create(1, state.serviceId))
                 },
                 onEditClick = {
                     navController.navigate(Route.ServiceForm.create(state.serviceId))
