@@ -138,9 +138,15 @@ class InventoryItemDetailViewModel @Inject constructor(
 
     private fun validateAmount(amount: String): String? {
         if (amount.isBlank()) return "Amount cannot be empty."
-        val value = amount.trim().toIntOrNull() ?: return "Amount must be a whole number."
+        val text = amount.trim()
+        val value = text.toIntOrNull()
+        if (value == null) {
+            // A numeric value that overflows Int should report the range problem, not "not a whole number".
+            if (text.toBigIntegerOrNull() != null) return "Amount cannot be more than 99999."
+            return "Amount must be a whole number."
+        }
         if (value < 0) return "Amount cannot be negative."
-        if (value > 999_999) return "Amount cannot be more than 999999."
+        if (value > 99_999) return "Amount cannot be more than 99999."
         return null
     }
 }

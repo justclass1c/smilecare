@@ -140,9 +140,17 @@ class ServiceFormViewModel @Inject constructor(
 
     // TODO: entering more than one decimal point is not showing error
     private fun validateServiceDuration(duration: String): String? {
-        if (duration.isEmpty()) return "Duration cannot be empty."
-        val minutes = duration.toIntOrNull() ?: return "Duration must be a number."
-        if (minutes > 1000) return "Duration cannot be longer than 1000 minutes."
+        if (duration.isBlank()) return "Duration cannot be empty."
+        val text = duration.trim()
+        val minutes = text.toIntOrNull()
+        if (minutes == null) {
+            // A numeric value that overflows Int should report the range problem, not "not a number".
+            if (text.toBigIntegerOrNull() != null) {
+                return "Duration cannot be longer than 8 hours (480 minutes)."
+            }
+            return "Duration must be a number."
+        }
+        if (minutes > 480) return "Duration cannot be longer than 8 hours (480 minutes)."
         if (minutes <= 0) return "Duration must be at least 1 minute."
         return null
     }

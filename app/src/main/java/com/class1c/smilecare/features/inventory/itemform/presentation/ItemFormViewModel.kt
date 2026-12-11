@@ -103,9 +103,15 @@ class ItemFormViewModel @Inject constructor(
 
     private fun validateQuantity(quantity: String): String? {
         if (quantity.isBlank()) return "Quantity cannot be empty."
-        val value = quantity.trim().toIntOrNull() ?: return "Quantity must be a whole number."
+        val text = quantity.trim()
+        val value = text.toIntOrNull()
+        if (value == null) {
+            // A numeric value that overflows Int should report the range problem, not "not a whole number".
+            if (text.toBigIntegerOrNull() != null) return "Quantity cannot be more than 99999."
+            return "Quantity must be a whole number."
+        }
         if (value < 0) return "Quantity cannot be negative."
-        if (value > 999_999) return "Quantity cannot be more than 999999."
+        if (value > 99_999) return "Quantity cannot be more than 99999."
         return null
     }
 
