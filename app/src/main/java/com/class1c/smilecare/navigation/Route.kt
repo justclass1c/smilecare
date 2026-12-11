@@ -38,9 +38,12 @@ sealed interface Route {
 
     data object BookAppointment : Route {
         const val STEP_ARG: String = "step"
-        override val path: String = "book-appointment/{$STEP_ARG}"
+        const val SERVICE_ARG: String = "serviceId" // the service to tick first, from "Book this service"
+        const val NO_SERVICE: String = "none"
+        override val path: String = "book-appointment/{$STEP_ARG}/{$SERVICE_ARG}"
 
-        fun create(step: Int): String = "book-appointment/$step"
+        fun create(step: Int, serviceId: String = NO_SERVICE): String =
+            "book-appointment/$step/${Uri.encode(serviceId)}"
     }
 
     data object CompleteAppointment : Route {

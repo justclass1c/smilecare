@@ -57,6 +57,8 @@ import androidx.compose.material3.NavigationRailItemDefaults
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.RadioButtonDefaults
 import androidx.compose.material3.Scaffold
@@ -885,6 +887,7 @@ fun SmileTabs(
 fun ChoiceCard(
     selected: Boolean,
     onClick: () -> Unit = {},
+    multiSelect: Boolean = false, // true = tick box (can pick several), false = radio (pick one)
     content: @Composable RowScope.() -> Unit,
 ) {
     Surface(
@@ -912,16 +915,32 @@ fun ChoiceCard(
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            content()
-            Spacer(Modifier.weight(1f))
-            RadioButton(
-                selected = selected,
-                onClick = onClick,
-                colors = RadioButtonDefaults.colors(
-                    selectedColor = MaterialTheme.colorScheme.primary,
-                    unselectedColor = MaterialTheme.colorScheme.outline,
-                ),
+            // the content gets all the space left of the radio / tick box, so text doesn't wrap early
+            Row(
+                modifier = Modifier.weight(1f),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                content = content,
             )
+            if (multiSelect) {
+                Checkbox(
+                    checked = selected,
+                    onCheckedChange = { onClick() },
+                    colors = CheckboxDefaults.colors(
+                        checkedColor = MaterialTheme.colorScheme.primary,
+                        uncheckedColor = MaterialTheme.colorScheme.outline,
+                    ),
+                )
+            } else {
+                RadioButton(
+                    selected = selected,
+                    onClick = onClick,
+                    colors = RadioButtonDefaults.colors(
+                        selectedColor = MaterialTheme.colorScheme.primary,
+                        unselectedColor = MaterialTheme.colorScheme.outline,
+                    ),
+                )
+            }
         }
     }
 }

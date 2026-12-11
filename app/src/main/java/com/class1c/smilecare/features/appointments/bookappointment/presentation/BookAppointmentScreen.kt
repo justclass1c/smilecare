@@ -12,7 +12,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Group
 import androidx.compose.material.icons.filled.MedicalServices
-import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -185,6 +184,7 @@ private fun StepOne(state: BookAppointmentUIState, onEvent: (BookAppointmentEven
         ChoiceCard(
             selected = ticked,
             onClick = { onEvent(BookAppointmentEvent.ToggleService(service.serviceID)) },
+            multiSelect = true,
         ) {
             Box(
                 modifier = Modifier
@@ -212,10 +212,6 @@ private fun StepOne(state: BookAppointmentUIState, onEvent: (BookAppointmentEven
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            Checkbox(
-                checked = ticked,
-                onCheckedChange = { onEvent(BookAppointmentEvent.ToggleService(service.serviceID)) },
-            )
         }
     }
     // "2 services · 45 min · RM 150.00"
